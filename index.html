@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121923">
+<title>VAULT BLUFF — 金庫の心理戦 v3</title>
+<style>
+:root{color-scheme:dark;--bg:#10151e;--panel:#18212d;--line:#344153;--ink:#edf2f7;--muted:#9daec2;--gold:#f6c966;--a:#72d9d1;--b:#f2a1a7;--red:#ff727c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:var(--bg);overscroll-behavior:none}
+body{margin:0;min-height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% -15%,#294052 0%,#141b25 45%,#10151e 85%);overscroll-behavior:none}
+button,input{font:inherit}
+button{touch-action:manipulation;cursor:pointer;border:0;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+#app{width:min(100%,480px);min-height:100svh;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px}
+.brand{font-size:12px;font-weight:900;letter-spacing:.15em;color:var(--gold)}
+.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:.05em}
+.iconbtn{padding:9px 12px;border-radius:10px;background:#222d3b;border:1px solid #354252;font-size:12px;font-weight:700;color:var(--muted)}
+.hidden{display:none!important}
+main{display:flex;flex:1;flex-direction:column;justify-content:center}
+.screen{animation:appear .22s ease-out}
+@keyframes appear{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.hero{text-align:center;margin:16px 0 20px}
+.hero-lock{width:112px;height:112px;display:grid;place-items:center;margin:0 auto 9px;position:relative;border:1px solid #63707b;background:linear-gradient(145deg,#354553,#1d2a36);border-radius:27px;box-shadow:inset 0 0 0 6px #141f2a,0 12px 30px #0007}
+.hero-lock::before{content:"";width:56px;height:56px;border:2px solid #aab6bc;display:block;border-radius:50%;box-shadow:inset 0 0 0 7px #253643; background:repeating-conic-gradient(from 12deg,#aab6bc 0 4deg,transparent 4deg 45deg)}
+.hero-lock::after{content:"";position:absolute;width:12px;height:12px;background:var(--gold);border-radius:50%;box-shadow:0 0 17px #ffc95d55}
+h1,h2,p{margin:0}
+.hero h1{font-size:clamp(34px,9vw,48px);line-height:1;letter-spacing:-.065em;font-weight:1000}
+.hero h1 span{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:13px;letter-spacing:.13em;font-weight:750;margin-top:10px}
+.intro{font-size:14px;line-height:1.8;margin:12px auto 0;max-width:320px;color:#d8e2eb}
+.panel{border:1px solid var(--line);border-radius:20px;background:linear-gradient(140deg,#222d3a,#17212b);padding:18px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input{display:block;width:100%;border:1px solid #425468;border-radius:11px;background:#121b26;color:var(--ink);padding:12px;min-width:0}
+input:focus{border-color:var(--a)}
+.segment{display:flex;gap:7px;margin-top:7px}
+.segment button{flex:1;background:#111b26;border:1px solid #3a4a5c;border-radius:11px;padding:10px 6px;color:var(--muted);font-weight:800;font-size:13px}
+.segment button.active{color:var(--gold);border-color:var(--gold);background:#3d3526}
+.primary,.secondary,.danger{min-height:52px;border-radius:13px;width:100%;font-weight:850;letter-spacing:.01em;font-size:16px;padding:13px;display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .12s}
+.primary{color:#1c2022;background:linear-gradient(165deg,#ffe2a0,#e5ae43);box-shadow:0 5px 0 #986c25,0 10px 22px #0004}
+.primary:active:not(:disabled),.secondary:active:not(:disabled),.danger:active:not(:disabled){transform:translateY(2px)}
+.secondary{color:var(--ink);border:1px solid #48576a;background:#242f3c}
+.danger{color:#fff0f0;border:1px solid #a84c56;background:#772f38}
+.actions{display:grid;gap:10px;margin-top:16px}
+.help-link{background:none;color:var(--muted);font-size:13px;padding:12px;text-align:center;display:block;width:100%}
+.scoreboard{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);gap:8px;align-items:stretch;margin:8px 0 14px}
+.score{background:#1d2734;border:1px solid #354457;border-radius:14px;padding:10px 12px;overflow:hidden;position:relative}
+.score::before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:var(--p)}
+.score.current{border-color:var(--p)}
+.score-name{font-size:12px;color:var(--p);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score-value{font-size:32px;font-variant-numeric:tabular-nums;font-weight:950;line-height:1.05}
+.score-value small{font-size:10px;color:var(--muted);margin-left:4px}
+.round{align-self:center;text-align:center;font-size:10px;letter-spacing:.1em;color:var(--muted);font-weight:750}
+.round strong{color:var(--ink);display:block;font-size:20px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.roundbar{display:flex;gap:4px;margin:-4px 0 13px}
+.roundbar i{height:3px;border-radius:5px;background:#2d3949;flex:1}
+.roundbar i.done{background:#566d79}
+.roundbar i.now{background:var(--gold)}
+.phase{text-align:center;margin:2px 0 13px}
+.phase small{display:inline-block;font-size:12px;color:var(--accent);font-weight:850;letter-spacing:.08em}
+.phase h2{font-size:25px;font-weight:950;line-height:1.2;margin:4px 0}
+.phase p{font-size:13px;color:var(--muted);line-height:1.5}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vault{position:relative;min-height:90px;aspect-ratio:1.14;border-radius:15px;border:1px solid #596875;background:linear-gradient(145deg,#455565,#263746 60%,#1c2a36);box-shadow:inset 0 0 0 4px #18263499,0 4px 0 #0b111a;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s,background .2s,border-color .2s}
+.vault::after{content:"";position:absolute;inset:7px;border-radius:10px;border:1px solid #78909b33;pointer-events:none}
+.vault:not(:disabled):active{transform:translateY(3px)}
+.vault .points{font-size:35px;font-weight:950;font-variant-numeric:tabular-nums;line-height:1;color:#f1f5f7;text-shadow:0 2px 4px #0006}
+.vault .points small{font-size:11px;color:#b0c1cf;margin-left:1px;font-weight:750}
+.vault .status{font-size:10px;color:#b8c7d5;font-weight:850;margin-top:5px;letter-spacing:.05em}
+.vault .bolt{position:absolute;right:10px;top:10px;display:block;width:6px;height:6px;border-radius:50%;background:#a4b1bb;box-shadow:0 1px 2px #000}
+.vault.hot{border-color:#c49a56}
+.vault.hot .points{color:var(--gold)}
+.vault.selected{background:linear-gradient(145deg,#743d42,#45292f);border:2px solid #ff929a;box-shadow:0 0 0 2px #ff8b9030}
+.vault.selected .status{color:#ffd5d8}
+.vault.preview{border:2px solid var(--seat);background:linear-gradient(145deg,#2b3947,#182734);box-shadow:0 0 0 2px color-mix(in srgb,var(--seat) 23%,transparent),0 4px 0 #0b111a}
+.vault.preview .points{font-size:28px;position:absolute;top:13%;left:10%;color:var(--gold)}
+.vault.preview .status{position:absolute;left:7%;right:7%;bottom:8%;color:#f5f9fc;font-size:11px;letter-spacing:0;background:color-mix(in srgb,var(--seat) 21%,#152331);border-radius:6px;padding:4px 1px;white-space:nowrap}
+.seated{position:absolute;right:5%;top:10%;height:46px;width:46px;filter:drop-shadow(0 2px 2px #0008);z-index:1;animation:take-seat .18s ease-out}
+.seated i{display:block;position:absolute}
+.seat-back{right:3px;top:8px;width:5px;height:26px;border-radius:4px;background:#b5c5cf}
+.seat-base{right:3px;top:29px;width:27px;height:5px;border-radius:3px;background:#b5c5cf}
+.seat-leg{right:6px;top:32px;width:4px;height:12px;background:#b5c5cf;border-radius:2px}
+.seat-leg.second{right:23px}
+.person-head{right:11px;top:0;width:15px;height:15px;border:2px solid #152331;border-radius:50%;background:var(--seat)}
+.person-body{right:10px;top:14px;width:16px;height:18px;border-radius:6px 6px 3px 3px;background:var(--seat)}
+.person-thigh{right:14px;top:27px;width:22px;height:7px;border-radius:6px;background:var(--seat)}
+.person-shin{right:29px;top:28px;width:7px;height:15px;border-radius:5px;background:var(--seat);transform:rotate(7deg)}
+.person-foot{right:29px;top:39px;width:12px;height:5px;border-radius:4px;background:var(--seat)}
+.person-arm{right:15px;top:19px;width:18px;height:5px;border-radius:6px;background:var(--seat);transform:rotate(21deg)}
+@keyframes take-seat{from{transform:translateY(-7px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.selection-status{display:flex;justify-content:center;align-items:center;gap:6px;color:var(--seat);font-size:14px}
+.seat-dot{height:9px;width:9px;border-radius:50%;background:var(--seat);display:inline-block}
+.open-actions{grid-template-columns:1.25fr 1fr;align-items:stretch}
+.open-actions button{font-size:14px;line-height:1.3}
+@media(max-width:350px){.vault.preview .points{font-size:23px;left:8%}.seated{transform:scale(.85);transform-origin:top right}}
+@media(max-height:700px){.vault.preview .points{font-size:25px}.seated{transform:scale(.85);transform-origin:top right}.vault.preview .status{font-size:10px;padding:3px 0}}
+.vault.opened{opacity:1;border-color:#517c70;background:#243b37;box-shadow:none}
+.vault.opened .points,.vault.opened .status{color:#9ce2c5}
+.vault.trapped{opacity:1;background:linear-gradient(135deg,#a0414b,#5d242c);border:2px solid var(--red);box-shadow:0 0 18px #ff777744}
+.vault.trapped .points,.vault.trapped .status{color:#ffe1e1}
+.vault.closed-result{opacity:.47}
+.vault.hit{animation:hit .22s ease-in-out 2}
+@keyframes hit{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.loot{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;background:#171f2a;border:1px solid #435264;padding:10px 13px;border-radius:13px;margin-top:12px}
+.loot strong{color:var(--gold);font-size:27px;font-variant-numeric:tabular-nums}
+.loot span{color:var(--muted);font-size:12px;font-weight:650}
+.chances{display:flex;align-items:center;gap:5px;margin-top:4px}
+.chances i{display:block;width:19px;height:6px;border-radius:8px;background:#455466}
+.chances i.used{background:var(--gold)}
+.handoff{text-align:center;padding:22px 4px 14px}
+.pass-icon{display:grid;place-items:center;margin:4px auto 22px;width:88px;height:88px;border:1px solid #495c71;border-radius:23px;background:#202e3d;font-size:40px}
+.handoff h2{font-size:28px;line-height:1.33;overflow-wrap:anywhere;font-weight:950}
+.handoff .detail{font-size:14px;color:var(--muted);line-height:1.7;margin:13px 0 23px}
+.role-label{color:var(--accent);font-weight:850;letter-spacing:.1em;font-size:13px;margin-bottom:6px}
+.statusline{min-height:36px;padding:10px 0 0;text-align:center;font-size:13px;font-weight:750;color:var(--muted)}
+.result-title{text-align:center;margin:7px 0 14px}
+.result-title h2{font-size:33px;line-height:1.12;font-weight:950}
+.result-title p{font-size:13px;margin-top:8px;color:var(--muted);line-height:1.5}
+.result-title .big{font-size:45px;letter-spacing:-.05em;margin-top:6px;font-weight:950;color:var(--gold);font-variant-numeric:tabular-nums}
+.result-title.fail .big{color:var(--red)}
+.result-title.fail h2{color:#ff949d}
+.resultsummary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.delta{background:#1a2631;border:1px solid #3e4e60;border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted);overflow:hidden}
+.delta b{display:block;color:var(--ink);font-size:25px;line-height:1.25}
+.final-screen{text-align:center;margin:18px auto;width:100%}
+.trophy{font-size:58px;margin:5px auto 14px}
+.final-screen h2{font-size:32px;line-height:1.2;overflow-wrap:anywhere}
+.final-screen p{margin-top:8px;color:var(--muted);font-size:14px}
+.history{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}
+.history > div{display:grid;grid-template-columns:34px 1fr 48px 48px;gap:7px;padding:8px 11px;font-size:12px;align-items:center;background:#1c2632;border-bottom:1px solid #344153}
+.history > div:last-child{border:0}
+.history .rnum{color:var(--muted)}
+.history .gain{font-weight:850;color:var(--gold)}
+dialog{color:var(--ink);border:1px solid #46576b;border-radius:19px;width:min(92%,430px);padding:20px;background:#1b2735;max-height:85svh;overflow:auto}
+dialog::backdrop{background:#080b10cf}
+dialog h2{font-size:23px;margin-bottom:16px}
+dialog h3{font-size:15px;margin:15px 0 6px;color:var(--gold)}
+dialog p,dialog li{font-size:14px;line-height:1.7;color:#d1dce8}
+dialog ol{padding-left:21px;margin:0}
+dialog button{margin-top:15px}
+@media(max-height:700px){#app{padding-top:calc(8px + env(safe-area-inset-top))}.scoreboard{margin-bottom:10px}.vault{min-height:72px;aspect-ratio:1.25}.vault .points{font-size:30px}.phase{margin-bottom:9px}.phase h2{font-size:22px}.hero-lock{width:88px;height:88px}.hero{margin:10px 0}.actions{margin-top:12px}.score-value{font-size:27px}.primary,.secondary{min-height:46px}.loot{padding:7px 12px;margin-top:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* V3: shared 12-vault board and visible shock count */
+.score-name{display:flex;align-items:center;gap:5px}
+.score-name .order{font-size:9px;color:var(--muted);white-space:nowrap}
+.score-name .player-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.score-value{font-size:30px;line-height:1.05}
+.strikes{display:flex;align-items:center;gap:3px;margin-top:6px}
+.strikes i{font-style:normal;font-size:13px;color:#657083;line-height:1;opacity:.46}
+.strikes i.hit-count{color:#ff797f;opacity:1;text-shadow:0 0 6px #ff777766}
+.strikes small{margin-left:4px;color:var(--muted);font-size:10px}
+.scoreboard{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}
+.round strong{font-size:19px}
+.round small{color:var(--gold);font-size:13px}
+.roundbar{gap:3px}
+.roundbar i{height:4px}
+.board{gap:7px}
+.vault{min-height:76px;aspect-ratio:1.37}
+.vault .points{font-size:31px}
+.vault.preview .points{font-size:26px}
+.vault.spent{opacity:.34;background:#121a24;border:1px dashed #546175;box-shadow:none}
+.vault.spent .points{font-size:25px;color:#92a0af;text-decoration:line-through}
+.vault.spent .status{font-size:10px;color:#a6b3c1}
+.vault.spent::after,.vault.spent .bolt{display:none}
+.vault.opened{opacity:1}
+.vault.trapped{opacity:1}
+.board-meta{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:750;margin:0 2px 8px}
+.board-meta strong{font-size:12px;color:var(--gold)}
+.statusline{min-height:36px}
+.rule-strip{display:flex;justify-content:space-between;gap:7px;font-size:12px;color:#c5d1dc;margin-top:17px}
+.rule-strip span{border:1px solid #3d4d60;background:#151e29;border-radius:8px;text-align:center;padding:9px 4px;flex:1;font-weight:750}
+.resultsummary{grid-template-columns:1fr 1fr}
+.delta .result-count{font-size:12px;font-weight:750;color:#c1cdda}
+.history > div{grid-template-columns:48px minmax(0,1fr) 46px 46px}
+.history .player{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history .shock{color:var(--red);font-weight:800}
+.end-reason{display:inline-block;border:1px solid #536174;background:#1d2937;border-radius:10px;font-size:14px;font-weight:850;padding:8px 14px;margin:14px 0 2px;color:var(--gold)}
+@media(max-height:700px){.vault{min-height:63px;aspect-ratio:1.48}.vault .points{font-size:27px}.vault.preview .points{font-size:23px}.score-value{font-size:25px}.phase h2{font-size:21px}.scoreboard{margin-bottom:9px}.roundbar{margin-bottom:10px}.statusline{min-height:30px}.actions{margin-top:10px}.board{gap:6px}}
+
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top"><div class="brand">VAULT BLUFF<small>金庫の心理戦</small></div><button class="iconbtn hidden" id="menuBtn" data-action="menu">メニュー</button></header>
+<main id="main" aria-live="off"></main>
+</div>
+<dialog id="rules">
+<h2>遊び方</h2>
+<p>2人で1台のスマホを使う金庫の心理戦。1〜12点の金庫を両者で共有します。</p>
+<h3>1　罠を仕掛ける</h3><p>仕掛け役は残っている金庫から1つを選び、秘密の罠を仕掛けます。決めたら相手にスマホを渡してください。</p>
+<h3>2　試しに座る</h3><p>ここからは2人で画面を見ます。回収役は金庫をタップして着席。何度でも座り直せます。これだけでは結果は出ません。</p>
+<h3>3　金庫を開ける</h3><p>「開ける」を押して決定。安全ならその数字が得点となり、金庫は両者の盤面から消えます。罠の場合は0点、金庫は残ります。仕掛け役にも得点は入りません。1つ選んだら攻守交代です。</p>
+<h3>4　勝敗</h3><p>9回表・裏まで対戦します。先に3回罠にかかったプレイヤーは即敗北。金庫が残り1つになった場合、または9回裏が終わった場合は、その時点で得点が高い方の勝ち。同点は引き分けです。</p>
+<button class="primary" data-action="close-rules">閉じる</button>
+</dialog>
+<dialog id="menu">
+<h2>メニュー</h2><button class="secondary" data-action="rules-from-menu">遊び方</button><button class="danger" data-action="restart-request">対戦を終了</button><button class="primary" data-action="close-menu">戻る</button>
+</dialog>
+<dialog id="confirm"><h2>対戦を終了する？</h2><p>進行中のゲームは失われます。</p><button class="danger" data-action="restart">終了する</button><button class="secondary" data-action="close-confirm">キャンセル</button></dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),main=$("#main");
+const colors=["#72d9d1","#f2a1a7"];
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cleanName=(v,fallback)=>Array.from(v.trim()).slice(0,12).join("")||fallback;
+const values=Array.from({length:12},(_,i)=>i+1);
+const maxTurns=18;
+let prefs={names:["プレイヤー1","プレイヤー2"]};
+let g=null,stage="setup",chosen=null,preview=null,busy=false;
+function n(i){return escapeHTML(g.names[i])}
+function remaining(){return values.filter(v=>g.owners[v]===null).length}
+function inning(turn=g.turn){return Math.floor(turn/2)+1}
+function half(turn=g.turn){return turn%2===0?"表":"裏"}
+function turnLabel(turn=g.turn){return inning(turn)+"回"+half(turn)}
+function scoreWinner(){return g.scores[0]===g.scores[1]?-1:g.scores[0]>g.scores[1]?0:1}
+function start(){
+g={names:prefs.names.slice(),turn:0,firstRunner:Math.floor(Math.random()*2),scores:[0,0],hits:[0,0],owners:Array(13).fill(null),history:[],end:null};
+startTurn();
+}
+function startTurn(){
+g.runner=(g.firstRunner+g.turn)%2;g.trapper=1-g.runner;g.trap=null;g.result=null;chosen=null;preview=null;busy=false;stage="pass-trapper";render();
+}
+function actionButton(label,act,cls="primary",disabled=false){return '<button class="'+cls+'" data-action="'+act+'"'+(disabled?' disabled':'')+'>'+label+'</button>'}
+function strikes(i){return '<div class="strikes" aria-label="罠 '+g.hits[i]+'回。3回で敗北">'+[0,1,2].map(k=>'<i class="'+(k<g.hits[i]?"hit-count":"")+'">⚡</i>').join('')+'<small>'+g.hits[i]+'/3</small></div>'}
+function scorePanel(){
+const current=stage==="trap"||stage==="pass-trapper"?g.trapper:stage==="open"||stage==="pass-runner"?g.runner:-1;
+function score(i){return '<div class="score '+(current===i?"current":"")+'" style="--p:'+colors[i]+'"><div class="score-name"><span class="order">'+(g.firstRunner===i?"先攻":"後攻")+'</span><span class="player-name">'+n(i)+'</span></div><div class="score-value">'+g.scores[i]+'<small>pt</small></div>'+strikes(i)+'</div>'}
+return '<div class="scoreboard">'+score(0)+'<div class="round">INNING<strong>'+inning()+'回</strong><small>'+half()+'</small></div>'+score(1)+'</div><div class="roundbar">'+Array.from({length:18},(_,i)=>'<i class="'+(i<g.turn?'done':i===g.turn?'now':'')+'"></i>').join('')+'</div>';
+}
+function phase(role,heading,body,index){return '<div class="phase" style="--accent:'+colors[index]+'"><small>'+role+'</small><h2>'+heading+'</h2><p>'+body+'</p></div>'}
+function boardMeta(){return '<div class="board-meta"><span>共有盤面</span><strong>残り '+remaining()+' / 12</strong></div>'}
+function seatedIcon(){return '<span class="seated" aria-hidden="true"><i class="seat-back"></i><i class="seat-base"></i><i class="seat-leg"></i><i class="seat-leg second"></i><i class="person-head"></i><i class="person-body"></i><i class="person-thigh"></i><i class="person-shin"></i><i class="person-foot"></i><i class="person-arm"></i></span>'}
+function board(mode){
+return boardMeta()+'<div class="board" aria-label="金庫一覧">'+values.map(v=>{
+let state=v>=10?"hot":"",label="金庫",disabled=false,seated=false;
+let owner=g.owners[v];
+if(mode==="result"&&g.result.value===v){disabled=true;if(g.result.failed){state+=" trapped hit";label="罠に命中"}else{state+=" opened";label="獲得成功"}}
+else if(owner!==null){state+=" spent";label="獲得済";disabled=true}
+else if(mode==="result"){disabled=true;if(v===g.trap){state+=" trapped";label="罠の位置"}else{state+=" closed-result";label="未開封"}}
+else if(mode==="trap"&&chosen===v){state+=" selected";label="罠を設置"}
+else if(mode==="open"&&preview===v){state+=" preview";label="着席中";seated=true}
+const mark=mode==="trap"?'aria-pressed="'+(chosen===v)+'"':mode==="open"?'aria-pressed="'+(preview===v)+'"':'';
+return '<button '+(disabled?'disabled ':'')+' class="vault '+state+'" data-action="tile" data-value="'+v+'" aria-label="'+v+'点 '+label+'" '+mark+' style="--seat:'+colors[g.runner]+'"><span class="bolt"></span><span class="points">'+v+'<small>pt</small></span>'+(seated?seatedIcon():"")+'<span class="status">'+label+'</span></button>';
+}).join("")+"</div>";
+}
+function setup(){return '<div class="screen"><div class="hero"><div class="hero-lock" aria-hidden="true"></div><h1>VAULT <span>BLUFF</span></h1><div class="subtitle">金庫の心理戦</div><p class="intro">一つの罠。十二の金庫。<br>相手の表情を読み切れ。</p></div><div class="panel"><div class="names"><div><label style="color:'+colors[0]+'" for="name0">プレイヤー1</label><input maxlength="12" autocomplete="off" id="name0" value="'+escapeHTML(prefs.names[0])+'"></div><div><label style="color:'+colors[1]+'" for="name1">プレイヤー2</label><input maxlength="12" autocomplete="off" id="name1" value="'+escapeHTML(prefs.names[1])+'"></div></div><div class="rule-strip"><span>9回表裏</span><span>12個共有</span><span>3回で敗北</span></div><div class="actions">'+actionButton("対戦開始","start")+'</div><button class="help-link" data-action="rules">遊び方を見る</button></div></div>'}
+function handoff(trapper){
+const i=trapper?g.trapper:g.runner;
+return '<div class="screen"><div class="handoff" style="--accent:'+colors[i]+'"><div class="pass-icon" aria-hidden="true">⇄</div><div class="role-label">'+turnLabel()+' · '+(trapper?"仕掛け役":"回収役")+'</div><h2>'+n(i)+' に<br>スマホを渡してね</h2><p class="detail">'+(trapper?"相手に見られないように、罠の場所を決めます。":"ここからは2人で画面を見てね。相手の表情を読みながら、どの金庫を開けるか決めよう。")+'</p>'+actionButton("準備OK","ready")+'</div></div>';
+}
+function trap(){return '<div class="screen">'+phase("仕掛け役 · "+n(g.trapper),"罠を仕掛ける","相手が開けそうな金庫を1つ選ぶ",g.trapper)+board("trap")+'<div class="statusline">'+(chosen===null?"罠の位置は相手に見えません。":chosen+'点の金庫を選択中')+'</div><div class="actions">'+actionButton("罠を確定して渡す","lock-trap","primary",chosen===null)+'</div></div>'}
+function open(){
+const selected=preview!==null;
+let hint=selected?'<span class="selection-status" style="--seat:'+colors[g.runner]+'"><i class="seat-dot"></i>'+preview+'点の金庫に着席中</span>':"気になる金庫をタップして着席しよう。";
+return '<div class="screen">'+phase("回収役 · "+n(g.runner),"どの金庫を開ける？","試しに座って、相手の反応を見よう",g.runner)+board("open")+'<div class="statusline">'+hint+'</div><div class="actions">'+actionButton(selected?preview+'ptを開ける':"金庫を開ける","confirm-open","primary",!selected)+'</div></div>';
+}
+function result(){
+const r=g.result;
+return '<div class="screen"><div class="result-title '+(r.failed?'fail':'')+'"><h2>'+(r.failed?"罠にかかった！":"回収成功！")+'</h2><div class="big">'+(r.failed?"⚡ "+g.hits[g.runner]+"/3":"+"+r.value+" pt")+'</div><p>'+(r.failed?n(g.runner)+' は得点なし。'+r.value+'点の金庫は残ります。':n(g.runner)+' が'+r.value+'点を獲得。金庫は消費済み。')+'</p></div>'+board("result")+'<div class="resultsummary">'+[0,1].map(i=>'<div class="delta" style="color:'+colors[i]+'">'+n(i)+'<b>'+g.scores[i]+' pt</b><span class="result-count">罠 '+g.hits[i]+'/3</span></div>').join("")+'</div><div class="actions">'+actionButton(g.end?"最終結果を見る":"攻守交代","next")+'</div></div>';
+}
+function final(){
+const e=g.end,win=e.winner,a=g.scores[0],b=g.scores[1];
+const reason=e.reason==="shock"?n(e.loser)+" が3回罠にかかった":e.reason==="last"?"残り1個になった":"9回裏終了";
+return '<div class="screen final-screen"><div class="trophy">'+(win===-1?'＝':'🏆')+'</div><h2 style="color:'+(win===-1?"var(--gold)":colors[win])+'">'+(win===-1?'引き分け！':n(win)+' の勝利！')+'</h2><div class="end-reason">'+reason+'</div><p>'+turnLabel()+'で決着 · '+a+' 対 '+b+'</p><div class="history"><div><b>回</b><b>回収役</b><b>点数</b><b>結果</b></div>'+g.history.map(h=>'<div><span class="rnum">'+turnLabel(h.turn)+'</span><span class="player" style="color:'+colors[h.runner]+'">'+n(h.runner)+'</span><span>'+h.value+'</span><span class="'+(h.failed?'shock':'gain')+'">'+(h.failed?"⚡":"+"+h.value)+'</span></div>').join('')+'</div><div class="actions">'+actionButton("もう一度対戦","rematch")+actionButton("タイトルへ","home","secondary")+'</div></div>';
+}
+function finishTurn(v){
+if(stage!=="open"||g.result||g.owners[v]!==null)return;
+const failed=v===g.trap;
+if(failed){
+g.hits[g.runner]++;
+if(navigator.vibrate)navigator.vibrate([70,50,100]);
+}else{
+g.scores[g.runner]+=v;g.owners[v]=g.runner;
+}
+g.result={value:v,failed};
+g.history.push({turn:g.turn,runner:g.runner,value:v,failed});
+if(g.hits[g.runner]>=3)g.end={reason:"shock",winner:g.trapper,loser:g.runner};
+else if(remaining()===1)g.end={reason:"last",winner:scoreWinner()};
+else if(g.turn===maxTurns-1)g.end={reason:"innings",winner:scoreWinner()};
+stage="result";preview=null;busy=false;render();
+}
+function render(){
+$("#menuBtn").classList.toggle("hidden",stage==="setup");
+const html=stage==="setup"?setup():stage==="pass-trapper"?handoff(true):stage==="pass-runner"?handoff(false):stage==="trap"?trap():stage==="open"?open():stage==="result"?result():final();
+main.innerHTML=(g&&stage!=="setup"?scorePanel():"")+html;window.scrollTo(0,0);
+}
+function rememberNames(){if(stage!=="setup")return;prefs.names=[cleanName($("#name0").value,"プレイヤー1"),cleanName($("#name1").value,"プレイヤー2")]}
+function close(id){let d=$(id);if(d.open)d.close()}
+function show(id){let d=$(id);if(!d.open)d.showModal()}
+function handle(action,el){
+switch(action){
+case "start":if(stage==="setup"){rememberNames();start()}break;
+case "ready":if(stage==="pass-trapper"){stage="trap";render()}else if(stage==="pass-runner"){stage="open";render()}break;
+case "tile":{
+const v=Number(el.dataset.value);
+if(!Number.isInteger(v)||v<1||v>12||busy||!g||g.owners[v]!==null)return;
+if(stage==="trap"){chosen=v;render()}else if(stage==="open"){preview=v;render()}break;
+}
+case "lock-trap":if(stage!=="trap"||chosen===null||g.owners[chosen]!==null)return;g.trap=chosen;chosen=null;stage="pass-runner";render();break;
+case "confirm-open":if(stage!=="open"||preview===null||busy||g.owners[preview]!==null)return;busy=true;finishTurn(preview);break;
+case "next":if(stage!=="result")return;if(g.end){stage="final";render()}else{g.turn++;startTurn()}break;
+case "rematch":if(stage==="final")start();break;
+case "home":stage="setup";g=null;render();break;
+case "rules":show("#rules");break;
+case "menu":show("#menu");break;
+case "rules-from-menu":close("#menu");show("#rules");break;
+case "restart-request":close("#menu");show("#confirm");break;
+case "restart":close("#confirm");g=null;stage="setup";render();break;
+case "close-rules":close("#rules");break;
+case "close-menu":close("#menu");break;
+case "close-confirm":close("#confirm");break;
+}}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-action]");if(!el||el.disabled)return;handle(el.dataset.action,el)});
+render();
+</script>
+</body>
+</html>
