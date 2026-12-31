@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121923">
-<title>VAULT BLUFF — 金庫の心理戦 v3</title>
+<title>VAULT BLUFF — 金庫の心理戦 v4</title>
 <style>
 :root{color-scheme:dark;--bg:#10151e;--panel:#18212d;--line:#344153;--ink:#edf2f7;--muted:#9daec2;--gold:#f6c966;--a:#72d9d1;--b:#f2a1a7;--red:#ff727c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -182,6 +182,116 @@ dialog button{margin-top:15px}
 .end-reason{display:inline-block;border:1px solid #536174;background:#1d2937;border-radius:10px;font-size:14px;font-weight:850;padding:8px 14px;margin:14px 0 2px;color:var(--gold)}
 @media(max-height:700px){.vault{min-height:63px;aspect-ratio:1.48}.vault .points{font-size:27px}.vault.preview .points{font-size:23px}.score-value{font-size:25px}.phase h2{font-size:21px}.scoreboard{margin-bottom:9px}.roundbar{margin-bottom:10px}.statusline{min-height:30px}.actions{margin-top:10px}.board{gap:6px}}
 
+
+/* V4: baseball-style inning scorecard */
+.scorecard{margin:8px 0 14px;padding:10px 9px 8px;border:1px solid #476056;border-radius:13px;background:linear-gradient(155deg,#1a332d,#122720);box-shadow:0 5px 17px #0003;font-variant-numeric:tabular-nums;overflow:hidden}
+.scorecard-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;color:#b2cebe;font-size:11px;font-weight:800;letter-spacing:.04em}
+.scorecard-inning{font-size:14px;color:#f6c966;font-weight:950;letter-spacing:0}
+.innings{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center}
+.innings col.name-col{width:22%}
+.innings col.total-col{width:10%}
+.innings th,.innings td{padding:0;height:28px;border-right:1px solid #355347;border-bottom:1px solid #355347;background:#0e211b;font-size:11px;color:#bdcdbf;white-space:nowrap}
+.innings th{height:22px;background:#244237;font-size:10px;font-weight:750;color:#b9d2b9}
+.innings td:first-child,.innings th:first-child{border-left:1px solid #355347}
+.innings thead th{border-top:1px solid #355347}
+.innings thead th:first-child{border-top-left-radius:5px}
+.innings thead th:last-child{border-top-right-radius:5px}
+.innings tbody tr:last-child td:first-child{border-bottom-left-radius:5px}
+.innings tbody tr:last-child td:last-child{border-bottom-right-radius:5px}
+.innings .team{font-weight:850;text-align:left;padding-left:5px;color:var(--team);overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.innings .score-cell{font-size:14px;font-weight:900;color:#f1d58d}
+.innings .empty{color:#557065;font-size:11px;font-weight:600}
+.innings .electric-cell{color:#8cecff;font-size:15px;text-shadow:0 0 9px #54c8ff88}
+.innings .total{font-size:15px;color:#f9e5ad;background:#233e32;font-weight:950}
+.innings .current-column{background:#3c4f2d;color:#ffe4a2}
+.innings .active-turn{box-shadow:inset 0 0 0 1.5px #f6c966;border-radius:2px;background:#304634}
+.innings .active-turn.empty::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#f6c966}
+.innings .active-turn.empty{font-size:0}
+.strike-summary{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
+.strike-team{display:flex;align-items:center;gap:5px;min-width:0;color:#a7c3b5;line-height:1.2;font-size:10px;font-weight:750}
+.strike-team:last-child{justify-content:flex-end}
+.strike-team .strike-name{color:var(--team);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.strike-lights{display:flex;gap:2px;align-items:center;font-size:12px;white-space:nowrap}
+.strike-lights span{color:#6e837f;opacity:.45}
+.strike-lights .on{color:#8cecff;opacity:1;filter:drop-shadow(0 0 3px #5acaff99)}
+.strike-count{white-space:nowrap;color:#b1cbbc}
+
+/* Clock arena. 12 is at the top, 3 right, 6 bottom, 9 left. */
+.clock-board{position:relative;width:min(100%,390px);aspect-ratio:1;margin:0 auto;isolation:isolate;touch-action:manipulation;overflow:visible}
+.clock-board::before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,#253e40 0%,#1d3339 40%,#1b2b35 74%,#101a22 75%,#445059 76%,#131e28 77%,#151f28 100%);border:1px solid #3f515b;box-shadow:0 12px 24px #0005,inset 0 0 18px #17242a;z-index:-1}
+.clock-board::after{content:"";position:absolute;inset:26%;border-radius:50%;border:1px solid #607c7f35;box-shadow:inset 0 0 22px #101b2466;pointer-events:none;z-index:-1}
+.clock-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:43%;aspect-ratio:1;border:1px solid #607c7f55;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(circle at 50% 18%,#304a4c,#1b2b31 70%);box-shadow:0 6px 13px #0005,inset 0 0 0 5px #15262c66;pointer-events:none;text-align:center;z-index:1}
+.clock-center small{font-size:11px;color:#9cb8b7;font-weight:800}
+.clock-center strong{font-size:30px;line-height:1;font-weight:950;color:#f2e1ad;font-variant-numeric:tabular-nums}
+.clock-center .center-label{font-size:12px;font-weight:850;color:#c4d9d3}
+.clock-center .center-sub{font-size:10px;color:#a7bec0;font-weight:700}
+.clock-center.has-preview{border-color:var(--seat);box-shadow:0 0 0 3px color-mix(in srgb,var(--seat) 14%,transparent),0 5px 15px #0005}
+.clock-center.has-preview strong{color:var(--seat)}
+.clock-chair{position:absolute;width:18%;height:18%;transform:translate(-50%,-50%);left:var(--x);top:var(--y);border:1px solid transparent;border-radius:13px;background:transparent;display:block;padding:0;transition:border-color .16s,background .16s;isolation:isolate;z-index:2;overflow:visible;touch-action:manipulation}
+.clock-chair:disabled{opacity:1}
+.clock-chair:not(:disabled):active{transform:translate(-50%,-50%) scale(.96)}
+.chair-object{position:absolute;left:19%;right:19%;top:0;bottom:23%;filter:drop-shadow(0 3px 2px #0008);pointer-events:none}
+.chair-back,.chair-cushion,.chair-leg{position:absolute;display:block}
+.chair-back{top:4%;height:48%;left:12%;right:12%;border:1px solid #a5b4b9;border-radius:8px 8px 5px 5px;background:linear-gradient(145deg,#829398,#465964);box-shadow:inset 2px 2px 0 #cfdee529,inset -2px -2px 0 #22333c44}
+.chair-cushion{top:47%;height:31%;left:0;right:0;border:1px solid #a0aeb1;border-radius:5px;background:linear-gradient(150deg,#9aabac,#607780);box-shadow:0 2px 0 #334952}
+.chair-leg{width:11%;height:23%;top:75%;background:#afc0c1;border-radius:2px 2px 3px 3px;box-shadow:1px 1px 1px #0009}
+.chair-leg.left{left:13%}.chair-leg.right{right:13%}
+.chair-number{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);min-width:62%;height:25%;min-height:17px;display:flex;align-items:center;justify-content:center;border-radius:5px;border:1px solid #526775;background:#162833;color:#e7f0f1;font-size:clamp(12px,4.4vw,19px);font-weight:950;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;z-index:3;pointer-events:none}
+.clock-chair.hot .chair-number{color:var(--gold);border-color:#b08b50}
+.clock-chair.spent{opacity:.26}
+.clock-chair.spent .chair-object{filter:grayscale(1)}
+.clock-chair.spent .chair-number{text-decoration:line-through}
+.clock-chair.closed-result{opacity:.62}
+.clock-chair.selected{border:2px solid #f28b8b;background:#7b3a3a3d}
+.clock-chair.selected .chair-number{border-color:#ff8c9b;color:#ffe9eb}
+.clock-chair.preview,.clock-chair.resolving{border:2px solid var(--seat);background:color-mix(in srgb,var(--seat) 15%,#193038);box-shadow:0 0 0 2px color-mix(in srgb,var(--seat) 15%,transparent)}
+.clock-chair.preview .chair-number,.clock-chair.resolving .chair-number{background:var(--seat);border-color:var(--seat);color:#142329}
+.clock-chair.safe-chair{border:2px solid #eec46b;box-shadow:0 0 16px #ffd67c66;background:#77612333}
+.clock-chair.safe-chair .chair-number{background:#f6c966;color:#2a2517;border-color:#eac979}
+.clock-chair.revealed-trap{border:1px solid #ff8291;background:#b7394733}
+.clock-chair.revealed-trap .chair-number{color:#ffb6c1;border-color:#ff8291}
+.clock-chair.shock-chair{border:2px solid #a9f1ff;background:#2d607366;box-shadow:0 0 14px #69e5ff88,0 0 0 3px #7ddcff33;z-index:4}
+.clock-chair.shock-chair .chair-number{background:#72d5ef;color:#07272e;border-color:#c2fbff}
+
+/* Player seen sitting on the chair during a tentative selection. */
+.occupant{position:absolute;width:68%;height:64%;left:16%;top:4%;z-index:2;pointer-events:none}
+.occupant i{display:block;position:absolute;background:var(--seat);border:1px solid #142b32;box-shadow:0 1px 1px #0004}
+.occupant .head{width:40%;height:34%;left:30%;top:0;border-radius:50%}
+.occupant .torso{left:21%;right:21%;top:30%;height:39%;border-radius:8px 8px 5px 5px}
+.occupant .arm{width:17%;height:35%;top:37%;border-radius:6px}
+.occupant .arm.left{left:10%;transform:rotate(14deg)}
+.occupant .arm.right{right:10%;transform:rotate(-14deg)}
+.occupant .leg{width:22%;height:32%;top:65%;border-radius:6px}
+.occupant .leg.left{left:24%}.occupant .leg.right{right:24%}
+.clock-chair.preview .occupant{animation:sit-in .2s cubic-bezier(.2,.8,.4,1) both}
+@keyframes sit-in{from{transform:translateY(-8px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.clock-board .zap{position:absolute;pointer-events:none;background:#d1f9ff;filter:drop-shadow(0 0 5px #50d8ff);width:44%;height:75%;z-index:5;clip-path:polygon(44% 0,100% 0,56% 39%,90% 39%,0 100%,31% 55%,4% 55%);opacity:.94;animation:zap-in .85s ease-out both}
+.clock-board .zap.left{left:-12%;top:-15%;transform:rotate(-23deg)}
+.clock-board .zap.right{right:-12%;top:-10%;transform:rotate(24deg)}
+@keyframes zap-in{0%{opacity:0}20%{opacity:1}72%{opacity:1}100%{opacity:.8}}
+.shock-chair .occupant{--seat:#c4f8ff;animation:shock-jolt .55s ease-out 1}
+@keyframes shock-jolt{0%,100%{transform:translateX(0)}18%{transform:translateX(-3px) rotate(-5deg)}40%{transform:translateX(3px) rotate(5deg)}62%{transform:translateX(-2px) rotate(-3deg)}82%{transform:translateX(1px)}}
+.clock-center.resolving{animation:anticipation .62s ease-in-out 1;border-color:#d5c591}
+@keyframes anticipation{0%,100%{box-shadow:0 0 0 0 #f6c96600}50%{box-shadow:0 0 0 9px #f6c96626}}
+.clock-center.success-impact{border-color:#f6c966;background:radial-gradient(circle,#71582b,#263328 70%);box-shadow:0 0 25px #f6c96666}
+.clock-center.success-impact strong{font-size:clamp(30px,9vw,45px);color:#ffe0a0;text-shadow:0 2px 11px #ffc95d7a;animation:result-pop .48s cubic-bezier(.2,.9,.3,1.25) both}
+.clock-center.success-impact .center-label{color:#ffe0a0;letter-spacing:.09em}
+.clock-center.success-impact::after{content:"";position:absolute;inset:0;border:3px solid #ffe194;border-radius:50%;animation:success-wave .8s ease-out both}
+@keyframes success-wave{0%{transform:scale(.8);opacity:.85}100%{transform:scale(1.34);opacity:0}}
+.clock-center.shock-impact{border-color:#9febff;background:radial-gradient(circle,#26566c,#172c38 73%);box-shadow:0 0 24px #6ddaff77,inset 0 0 10px #d6f7ff25}
+.clock-center.shock-impact strong{font-size:clamp(30px,10vw,48px);color:#b7f1ff;text-shadow:0 0 12px #42caff;animation:result-pop .45s cubic-bezier(.2,.9,.3,1.25) both}
+.clock-center.shock-impact .center-label{color:#d5faff}
+@keyframes result-pop{from{transform:scale(.4);opacity:.25}to{transform:scale(1);opacity:1}}
+.result-heading{text-align:center;margin:3px 0 4px}
+.result-heading h2{font-size:25px;font-weight:950;line-height:1.18;color:#f6c966}
+.result-heading.fail h2{color:#a4ecff}
+.result-heading p{font-size:12px;color:#b9cad0;line-height:1.4;margin-top:5px}
+.action-note{font-size:12px;color:#c4d2d6;text-align:center;font-weight:750;line-height:1.4;min-height:34px;padding:7px 0 0}
+.outcome-note{color:#b8c8cc}
+@media(max-width:360px){.scorecard{padding:8px 6px 7px}.innings .team{font-size:10px;padding-left:3px}.innings .score-cell{font-size:12px}.innings .total{font-size:13px}.innings .electric-cell{font-size:13px}.strike-team{font-size:9px}.strike-lights{font-size:11px}.clock-chair{border-radius:10px}.clock-center strong{font-size:25px}}
+@media(max-height:740px){.scorecard{margin-bottom:9px;padding-top:7px}.innings th{height:20px}.innings td{height:25px}.strike-summary{margin-top:5px}.scorecard-head{margin-bottom:6px}.phase{margin:0 0 6px}.phase h2{font-size:21px}.clock-board{width:min(100%,340px)}.actions{margin-top:8px}.statusline{min-height:30px}.result-heading h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.clock-board *{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -191,15 +301,15 @@ dialog button{margin-top:15px}
 </div>
 <dialog id="rules">
 <h2>遊び方</h2>
-<p>2人で1台のスマホを使う金庫の心理戦。1〜12点の金庫を両者で共有します。</p>
-<h3>1　罠を仕掛ける</h3><p>仕掛け役は残っている金庫から1つを選び、秘密の罠を仕掛けます。決めたら相手にスマホを渡してください。</p>
-<h3>2　試しに座る</h3><p>ここからは2人で画面を見ます。回収役は金庫をタップして着席。何度でも座り直せます。これだけでは結果は出ません。</p>
-<h3>3　金庫を開ける</h3><p>「開ける」を押して決定。安全ならその数字が得点となり、金庫は両者の盤面から消えます。罠の場合は0点、金庫は残ります。仕掛け役にも得点は入りません。1つ選んだら攻守交代です。</p>
-<h3>4　勝敗</h3><p>9回表・裏まで対戦します。先に3回罠にかかったプレイヤーは即敗北。金庫が残り1つになった場合、または9回裏が終わった場合は、その時点で得点が高い方の勝ち。同点は引き分けです。</p>
+<p>2人で1台のスマホを使う金庫の心理戦。1〜12点の椅子を両者で共有します。</p>
+<h3>1　罠を仕掛ける</h3><p>仕掛け役は残っている椅子から1つを選び、秘密の罠を仕掛けます。決めたら相手にスマホを渡してください。</p>
+<h3>2　試しに座る</h3><p>ここからは2人で画面を見ます。回収役は椅子をタップして着席。何度でも座り直せます。これだけでは結果は出ません。</p>
+<h3>3　席を確定</h3><p>「確定」を押して判定。安全ならその数字が得点となり、椅子は両者の盤面で選べなくなります。感電の場合は0点、椅子は残ります。仕掛け役にも得点は入りません。1つ選んだら攻守交代です。</p>
+<h3>4　勝敗</h3><p>9回表・裏まで対戦します。先に3回感電したプレイヤーは即敗北。椅子が残り1つになった場合、または9回裏が終わった場合は、その時点で得点が高い方の勝ち。同点は引き分けです。</p>
 <button class="primary" data-action="close-rules">閉じる</button>
 </dialog>
 <dialog id="menu">
-<h2>メニュー</h2><button class="secondary" data-action="rules-from-menu">遊び方</button><button class="danger" data-action="restart-request">対戦を終了</button><button class="primary" data-action="close-menu">戻る</button>
+<h2>メニュー</h2><button class="secondary" id="seBtn" data-action="toggle-sound">効果音: ON</button><button class="secondary" data-action="rules-from-menu">遊び方</button><button class="danger" data-action="restart-request">対戦を終了</button><button class="primary" data-action="close-menu">戻る</button>
 </dialog>
 <dialog id="confirm"><h2>対戦を終了する？</h2><p>進行中のゲームは失われます。</p><button class="danger" data-action="restart">終了する</button><button class="secondary" data-action="close-confirm">キャンセル</button></dialog>
 <script>
@@ -210,8 +320,9 @@ const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">"
 const cleanName=(v,fallback)=>Array.from(v.trim()).slice(0,12).join("")||fallback;
 const values=Array.from({length:12},(_,i)=>i+1);
 const maxTurns=18;
-let prefs={names:["プレイヤー1","プレイヤー2"]};
+let prefs={names:["プレイヤー1","プレイヤー2"],sound:true};
 let g=null,stage="setup",chosen=null,preview=null,busy=false;
+let audioCtx=null;
 function n(i){return escapeHTML(g.names[i])}
 function remaining(){return values.filter(v=>g.owners[v]===null).length}
 function inning(turn=g.turn){return Math.floor(turn/2)+1}
@@ -226,50 +337,107 @@ function startTurn(){
 g.runner=(g.firstRunner+g.turn)%2;g.trapper=1-g.runner;g.trap=null;g.result=null;chosen=null;preview=null;busy=false;stage="pass-trapper";render();
 }
 function actionButton(label,act,cls="primary",disabled=false){return '<button class="'+cls+'" data-action="'+act+'"'+(disabled?' disabled':'')+'>'+label+'</button>'}
-function strikes(i){return '<div class="strikes" aria-label="罠 '+g.hits[i]+'回。3回で敗北">'+[0,1,2].map(k=>'<i class="'+(k<g.hits[i]?"hit-count":"")+'">⚡</i>').join('')+'<small>'+g.hits[i]+'/3</small></div>'}
+function strikeLights(i){
+return '<div class="strike-team" style="--team:'+colors[i]+'"><span class="strike-name">'+n(i)+'</span><span class="strike-lights" aria-label="感電 '+g.hits[i]+'回">'+[0,1,2].map(k=>'<span class="'+(k<g.hits[i]?"on":"")+'">⚡</span>').join('')+'</span><span class="strike-count">'+g.hits[i]+'/3</span></div>';
+}
 function scorePanel(){
-const current=stage==="trap"||stage==="pass-trapper"?g.trapper:stage==="open"||stage==="pass-runner"?g.runner:-1;
-function score(i){return '<div class="score '+(current===i?"current":"")+'" style="--p:'+colors[i]+'"><div class="score-name"><span class="order">'+(g.firstRunner===i?"先攻":"後攻")+'</span><span class="player-name">'+n(i)+'</span></div><div class="score-value">'+g.scores[i]+'<small>pt</small></div>'+strikes(i)+'</div>'}
-return '<div class="scoreboard">'+score(0)+'<div class="round">INNING<strong>'+inning()+'回</strong><small>'+half()+'</small></div>'+score(1)+'</div><div class="roundbar">'+Array.from({length:18},(_,i)=>'<i class="'+(i<g.turn?'done':i===g.turn?'now':'')+'"></i>').join('')+'</div>';
+const order=[g.firstRunner,1-g.firstRunner];
+const inningCells=Array.from({length:9},(_,k)=>'<th scope="col" class="'+(k===inning()-1?"current-column":"")+'">'+(k+1)+'</th>').join("");
+function row(i){
+const first=i===g.firstRunner;
+return '<tr><td class="team" style="--team:'+colors[i]+'" title="'+n(i)+(first?"（先攻）":"（後攻）")+'">'+(first?"▲":"▼")+' '+n(i)+'</td>'+Array.from({length:9},(_,k)=>{
+ const turn=k*2+(first?0:1);
+ const h=g.history.find(z=>z.turn===turn);
+ const active=!g.end&&turn===g.turn&&stage!=="final";
+ const cls="score-cell "+(h?(h.failed?"electric-cell":""):"empty")+(active?" active-turn":"");
+ return '<td class="'+cls+'" aria-label="'+(k+1)+'回'+(first?"表":"裏")+' '+(h?(h.failed?"感電":h.value+"点"):"未確定")+'">'+(h?(h.failed?"⚡":h.value):"–")+'</td>';
+}).join("")+'<td class="total">'+g.scores[i]+'</td></tr>';
+}
+return '<div class="scorecard"><div class="scorecard-head"><span>得点板</span><span class="scorecard-inning">'+turnLabel()+'</span><span>残り '+remaining()+'/12</span></div><table class="innings" aria-label="回ごとの得点板"><colgroup><col class="name-col">'+Array.from({length:9},()=>'<col>').join("")+'<col class="total-col"></colgroup><thead><tr><th scope="col">回</th>'+inningCells+'<th scope="col">計</th></tr></thead><tbody>'+order.map(row).join("")+'</tbody></table><div class="strike-summary">'+order.map(strikeLights).join("")+'</div></div>';
 }
 function phase(role,heading,body,index){return '<div class="phase" style="--accent:'+colors[index]+'"><small>'+role+'</small><h2>'+heading+'</h2><p>'+body+'</p></div>'}
-function boardMeta(){return '<div class="board-meta"><span>共有盤面</span><strong>残り '+remaining()+' / 12</strong></div>'}
-function seatedIcon(){return '<span class="seated" aria-hidden="true"><i class="seat-back"></i><i class="seat-base"></i><i class="seat-leg"></i><i class="seat-leg second"></i><i class="person-head"></i><i class="person-body"></i><i class="person-thigh"></i><i class="person-shin"></i><i class="person-foot"></i><i class="person-arm"></i></span>'}
+function seatedIcon(){return '<span class="occupant" aria-hidden="true"><i class="head"></i><i class="torso"></i><i class="arm left"></i><i class="arm right"></i><i class="leg left"></i><i class="leg right"></i></span>'}
+function centerPanel(mode){
+if(mode==="result"){
+const fail=g.result.failed;
+return '<div class="clock-center '+(fail?"shock-impact":"success-impact")+'"><span class="center-label">'+(fail?"SHOCK":"SAFE")+'</span><strong>'+(fail?"⚡":"+"+g.result.value)+'</strong><span class="center-sub">'+(fail?"感電 "+g.hits[g.runner]+"/3":"ポイント獲得")+'</span></div>';
+}
+if(mode==="resolve")return '<div class="clock-center resolving"><small>確定</small><strong>'+preview+'</strong><span class="center-label">判定中…</span></div>';
+const v=mode==="trap"?chosen:preview;
+return '<div class="clock-center '+(v!==null?"has-preview":"")+'" style="--seat:'+(mode==="trap"?"#ff9da6":colors[g.runner])+'">'+(v===null?'<small>残りの席</small><strong>'+remaining()+'</strong><span class="center-sub">/ 12</span>':'<small>'+(mode==="trap"?"罠の位置":"着席中")+'</small><strong>'+v+'<span style="font-size:12px"> pt</span></strong><span class="center-sub">'+(mode==="trap"?"相手には非公開":"座り直し可能")+'</span>')+'</div>';
+}
 function board(mode){
-return boardMeta()+'<div class="board" aria-label="金庫一覧">'+values.map(v=>{
-let state=v>=10?"hot":"",label="金庫",disabled=false,seated=false;
-let owner=g.owners[v];
-if(mode==="result"&&g.result.value===v){disabled=true;if(g.result.failed){state+=" trapped hit";label="罠に命中"}else{state+=" opened";label="獲得成功"}}
-else if(owner!==null){state+=" spent";label="獲得済";disabled=true}
-else if(mode==="result"){disabled=true;if(v===g.trap){state+=" trapped";label="罠の位置"}else{state+=" closed-result";label="未開封"}}
-else if(mode==="trap"&&chosen===v){state+=" selected";label="罠を設置"}
-else if(mode==="open"&&preview===v){state+=" preview";label="着席中";seated=true}
-const mark=mode==="trap"?'aria-pressed="'+(chosen===v)+'"':mode==="open"?'aria-pressed="'+(preview===v)+'"':'';
-return '<button '+(disabled?'disabled ':'')+' class="vault '+state+'" data-action="tile" data-value="'+v+'" aria-label="'+v+'点 '+label+'" '+mark+' style="--seat:'+colors[g.runner]+'"><span class="bolt"></span><span class="points">'+v+'<small>pt</small></span>'+(seated?seatedIcon():"")+'<span class="status">'+label+'</span></button>';
+return '<div class="clock-board" aria-label="時計配置の12席">'+centerPanel(mode)+values.map(v=>{
+ const a=v*Math.PI/6,x=50+40*Math.sin(a),y=50-40*Math.cos(a);
+ let state=v>=10?"hot":"",label="空席",disabled=false,seated=false,zap=false;
+ const owner=g.owners[v];
+ if(mode==="result"&&g.result.value===v){
+ disabled=true;seated=true;
+ if(g.result.failed){state+=" shock-chair";label="感電";zap=true}else{state+=" safe-chair";label="獲得成功"}
+ }else if(owner!==null){state+=" spent";label="獲得済";disabled=true}
+ else if(mode==="result"){disabled=true;if(v===g.trap){state+=" revealed-trap";label="罠の位置"}else{state+=" closed-result";label="未選択"}}
+ else if(mode==="resolve"){disabled=true;if(preview===v){state+=" resolving";label="判定中";seated=true}}
+ else if(mode==="trap"&&chosen===v){state+=" selected";label="罠を設置"}
+ else if(mode==="open"&&preview===v){state+=" preview";label="着席中";seated=true}
+ const mark=mode==="trap"?'aria-pressed="'+(chosen===v)+'"':mode==="open"?'aria-pressed="'+(preview===v)+'"':'';
+ return '<button '+(disabled?'disabled ':'')+'class="clock-chair '+state+'" data-action="tile" data-value="'+v+'" aria-label="'+v+'点 '+label+'" '+mark+' style="--x:'+x.toFixed(2)+'%;--y:'+y.toFixed(2)+'%;--seat:'+colors[g.runner]+'"><span class="chair-object" aria-hidden="true"><i class="chair-back"></i><i class="chair-cushion"></i><i class="chair-leg left"></i><i class="chair-leg right"></i></span>'+(seated?seatedIcon():"")+'<span class="chair-number">'+v+'</span>'+(zap?'<i class="zap left" aria-hidden="true"></i><i class="zap right" aria-hidden="true"></i>':"")+'</button>';
 }).join("")+"</div>";
 }
-function setup(){return '<div class="screen"><div class="hero"><div class="hero-lock" aria-hidden="true"></div><h1>VAULT <span>BLUFF</span></h1><div class="subtitle">金庫の心理戦</div><p class="intro">一つの罠。十二の金庫。<br>相手の表情を読み切れ。</p></div><div class="panel"><div class="names"><div><label style="color:'+colors[0]+'" for="name0">プレイヤー1</label><input maxlength="12" autocomplete="off" id="name0" value="'+escapeHTML(prefs.names[0])+'"></div><div><label style="color:'+colors[1]+'" for="name1">プレイヤー2</label><input maxlength="12" autocomplete="off" id="name1" value="'+escapeHTML(prefs.names[1])+'"></div></div><div class="rule-strip"><span>9回表裏</span><span>12個共有</span><span>3回で敗北</span></div><div class="actions">'+actionButton("対戦開始","start")+'</div><button class="help-link" data-action="rules">遊び方を見る</button></div></div>'}
+function setup(){return '<div class="screen"><div class="hero"><div class="hero-lock" aria-hidden="true"></div><h1>VAULT <span>BLUFF</span></h1><div class="subtitle">金庫の心理戦</div><p class="intro">一つの罠。十二の椅子。<br>相手の表情を読み切れ。</p></div><div class="panel"><div class="names"><div><label style="color:'+colors[0]+'" for="name0">プレイヤー1</label><input maxlength="12" autocomplete="off" id="name0" value="'+escapeHTML(prefs.names[0])+'"></div><div><label style="color:'+colors[1]+'" for="name1">プレイヤー2</label><input maxlength="12" autocomplete="off" id="name1" value="'+escapeHTML(prefs.names[1])+'"></div></div><div class="rule-strip"><span>9回表裏</span><span>12個共有</span><span>3回で敗北</span></div><div class="actions">'+actionButton("対戦開始","start")+'</div><button class="help-link" data-action="rules">遊び方を見る</button></div></div>'}
 function handoff(trapper){
 const i=trapper?g.trapper:g.runner;
 return '<div class="screen"><div class="handoff" style="--accent:'+colors[i]+'"><div class="pass-icon" aria-hidden="true">⇄</div><div class="role-label">'+turnLabel()+' · '+(trapper?"仕掛け役":"回収役")+'</div><h2>'+n(i)+' に<br>スマホを渡してね</h2><p class="detail">'+(trapper?"相手に見られないように、罠の場所を決めます。":"ここからは2人で画面を見てね。相手の表情を読みながら、どの金庫を開けるか決めよう。")+'</p>'+actionButton("準備OK","ready")+'</div></div>';
 }
-function trap(){return '<div class="screen">'+phase("仕掛け役 · "+n(g.trapper),"罠を仕掛ける","相手が開けそうな金庫を1つ選ぶ",g.trapper)+board("trap")+'<div class="statusline">'+(chosen===null?"罠の位置は相手に見えません。":chosen+'点の金庫を選択中')+'</div><div class="actions">'+actionButton("罠を確定して渡す","lock-trap","primary",chosen===null)+'</div></div>'}
+function trap(){return '<div class="screen">'+phase("仕掛け役 · "+n(g.trapper),"罠を仕掛ける","相手が座りそうな椅子を1つ選ぶ",g.trapper)+board("trap")+'<div class="statusline">'+(chosen===null?"罠の位置は相手に見えません。":chosen+'番の椅子を選択中')+'</div><div class="actions">'+actionButton("罠を確定して渡す","lock-trap","primary",chosen===null)+'</div></div>'}
 function open(){
-const selected=preview!==null;
-let hint=selected?'<span class="selection-status" style="--seat:'+colors[g.runner]+'"><i class="seat-dot"></i>'+preview+'点の金庫に着席中</span>':"気になる金庫をタップして着席しよう。";
-return '<div class="screen">'+phase("回収役 · "+n(g.runner),"どの金庫を開ける？","試しに座って、相手の反応を見よう",g.runner)+board("open")+'<div class="statusline">'+hint+'</div><div class="actions">'+actionButton(selected?preview+'ptを開ける':"金庫を開ける","confirm-open","primary",!selected)+'</div></div>';
+const selected=preview!==null,resolving=stage==="resolve";
+let hint=resolving?"結果が出るまでお待ちください。":selected?'<span class="selection-status" style="--seat:'+colors[g.runner]+'"><i class="seat-dot"></i>'+preview+'番に着席中</span>':"気になる椅子をタップして着席しよう。";
+return '<div class="screen">'+phase("回収役 · "+n(g.runner),resolving?"判定中…":"どの席を選ぶ？",resolving?"":"座り直して相手の反応を見よう",g.runner)+board(resolving?"resolve":"open")+'<div class="statusline">'+hint+'</div><div class="actions">'+actionButton(resolving?"判定中…":selected?preview+'ptを確定':"席を確定","confirm-open","primary",!selected||resolving)+'</div></div>';
 }
 function result(){
 const r=g.result;
-return '<div class="screen"><div class="result-title '+(r.failed?'fail':'')+'"><h2>'+(r.failed?"罠にかかった！":"回収成功！")+'</h2><div class="big">'+(r.failed?"⚡ "+g.hits[g.runner]+"/3":"+"+r.value+" pt")+'</div><p>'+(r.failed?n(g.runner)+' は得点なし。'+r.value+'点の金庫は残ります。':n(g.runner)+' が'+r.value+'点を獲得。金庫は消費済み。')+'</p></div>'+board("result")+'<div class="resultsummary">'+[0,1].map(i=>'<div class="delta" style="color:'+colors[i]+'">'+n(i)+'<b>'+g.scores[i]+' pt</b><span class="result-count">罠 '+g.hits[i]+'/3</span></div>').join("")+'</div><div class="actions">'+actionButton(g.end?"最終結果を見る":"攻守交代","next")+'</div></div>';
+const msg=r.failed?n(g.runner)+' は0点。'+r.value+'番の席は残ります。':n(g.runner)+' が'+r.value+'点獲得。'+r.value+'番の席は消費済み。';
+const decisive=g.end?(g.end.reason==="shock"?"3回目の感電で決着！":g.end.reason==="last"?"残り1席で決着！":"9回裏終了"):"次は攻守交代。";
+return '<div class="screen"><div class="result-heading '+(r.failed?'fail':'')+'"><h2>'+(r.failed?"感電！":"回収成功！")+'</h2><p>'+msg+'</p></div>'+board("result")+'<div class="action-note outcome-note">'+decisive+'</div><div class="actions">'+actionButton(g.end?"最終結果を見る":"攻守交代","next")+'</div></div>';
 }
 function final(){
-const e=g.end,win=e.winner,a=g.scores[0],b=g.scores[1];
-const reason=e.reason==="shock"?n(e.loser)+" が3回罠にかかった":e.reason==="last"?"残り1個になった":"9回裏終了";
-return '<div class="screen final-screen"><div class="trophy">'+(win===-1?'＝':'🏆')+'</div><h2 style="color:'+(win===-1?"var(--gold)":colors[win])+'">'+(win===-1?'引き分け！':n(win)+' の勝利！')+'</h2><div class="end-reason">'+reason+'</div><p>'+turnLabel()+'で決着 · '+a+' 対 '+b+'</p><div class="history"><div><b>回</b><b>回収役</b><b>点数</b><b>結果</b></div>'+g.history.map(h=>'<div><span class="rnum">'+turnLabel(h.turn)+'</span><span class="player" style="color:'+colors[h.runner]+'">'+n(h.runner)+'</span><span>'+h.value+'</span><span class="'+(h.failed?'shock':'gain')+'">'+(h.failed?"⚡":"+"+h.value)+'</span></div>').join('')+'</div><div class="actions">'+actionButton("もう一度対戦","rematch")+actionButton("タイトルへ","home","secondary")+'</div></div>';
+ const e=g.end,win=e.winner,a=g.scores[0],b=g.scores[1];
+ const reason=e.reason==="shock"?n(e.loser)+" が3回感電":e.reason==="last"?"残り1席になった":"9回裏終了";
+ return '<div class="screen final-screen"><div class="trophy">'+(win===-1?'＝':'🏆')+'</div><h2 style="color:'+(win===-1?"var(--gold)":colors[win])+'">'+(win===-1?'引き分け！':n(win)+' の勝利！')+'</h2><div class="end-reason">'+reason+'</div><p>'+turnLabel()+'で決着 · '+a+' 対 '+b+'</p><div class="actions">'+actionButton("もう一度対戦","rematch")+actionButton("タイトルへ","home","secondary")+'</div></div>';
+}
+function unlockAudio(){
+ if(!prefs.sound)return;
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  if(!audioCtx)audioCtx=new C();
+  if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+ }catch(_){}
+}
+function playEffect(failed){
+ if(!prefs.sound||!audioCtx||audioCtx.state!=="running")return;
+ try{
+ const t=audioCtx.currentTime;
+ if(failed){
+  const duration=.38,buf=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*duration),audioCtx.sampleRate),data=buf.getChannelData(0);
+  for(let j=0;j<data.length;j++){const p=j/data.length;data[j]=(Math.random()*2-1)*Math.pow(1-p,1.5)*(0.65+0.35*Math.sin(j*0.11))}
+  const source=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+  source.buffer=buf;filter.type="bandpass";filter.frequency.value=1150;filter.Q.value=.8;
+  gain.gain.setValueAtTime(.14,t);gain.gain.exponentialRampToValueAtTime(.001,t+duration);
+  source.connect(filter).connect(gain).connect(audioCtx.destination);source.start(t);
+  const buzz=audioCtx.createOscillator(),bg=audioCtx.createGain();buzz.type="sawtooth";buzz.frequency.setValueAtTime(105,t);buzz.frequency.exponentialRampToValueAtTime(47,t+.25);bg.gain.setValueAtTime(.035,t);bg.gain.exponentialRampToValueAtTime(.001,t+.27);buzz.connect(bg).connect(audioCtx.destination);buzz.start(t);buzz.stop(t+.3);
+ }else{
+  // Short, non-musical confirmation bell.
+  [880,1760].forEach((f,k)=>{const o=audioCtx.createOscillator(),gain=audioCtx.createGain();o.type="sine";o.frequency.value=f;gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(k?.022:.065,t+.014);gain.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(gain).connect(audioCtx.destination);o.start(t);o.stop(t+.32);});
+ }
+ }catch(_){}
+}
+function beginResolve(){
+ if(stage!=="open"||preview===null||busy||g.owners[preview]!==null)return;
+ const game=g,turn=g.turn,v=preview;busy=true;unlockAudio();stage="resolve";render();
+ setTimeout(()=>{if(g===game&&g.turn===turn&&stage==="resolve")finishTurn(v)},620);
 }
 function finishTurn(v){
-if(stage!=="open"||g.result||g.owners[v]!==null)return;
+if(stage!=="resolve"||g.result||g.owners[v]!==null)return;
 const failed=v===g.trap;
 if(failed){
 g.hits[g.runner]++;
@@ -282,11 +450,11 @@ g.history.push({turn:g.turn,runner:g.runner,value:v,failed});
 if(g.hits[g.runner]>=3)g.end={reason:"shock",winner:g.trapper,loser:g.runner};
 else if(remaining()===1)g.end={reason:"last",winner:scoreWinner()};
 else if(g.turn===maxTurns-1)g.end={reason:"innings",winner:scoreWinner()};
-stage="result";preview=null;busy=false;render();
+stage="result";preview=null;busy=false;playEffect(failed);render();
 }
 function render(){
 $("#menuBtn").classList.toggle("hidden",stage==="setup");
-const html=stage==="setup"?setup():stage==="pass-trapper"?handoff(true):stage==="pass-runner"?handoff(false):stage==="trap"?trap():stage==="open"?open():stage==="result"?result():final();
+const html=stage==="setup"?setup():stage==="pass-trapper"?handoff(true):stage==="pass-runner"?handoff(false):stage==="trap"?trap():(stage==="open"||stage==="resolve")?open():stage==="result"?result():final();
 main.innerHTML=(g&&stage!=="setup"?scorePanel():"")+html;window.scrollTo(0,0);
 }
 function rememberNames(){if(stage!=="setup")return;prefs.names=[cleanName($("#name0").value,"プレイヤー1"),cleanName($("#name1").value,"プレイヤー2")]}
@@ -302,12 +470,13 @@ if(!Number.isInteger(v)||v<1||v>12||busy||!g||g.owners[v]!==null)return;
 if(stage==="trap"){chosen=v;render()}else if(stage==="open"){preview=v;render()}break;
 }
 case "lock-trap":if(stage!=="trap"||chosen===null||g.owners[chosen]!==null)return;g.trap=chosen;chosen=null;stage="pass-runner";render();break;
-case "confirm-open":if(stage!=="open"||preview===null||busy||g.owners[preview]!==null)return;busy=true;finishTurn(preview);break;
+case "confirm-open":beginResolve();break;
 case "next":if(stage!=="result")return;if(g.end){stage="final";render()}else{g.turn++;startTurn()}break;
 case "rematch":if(stage==="final")start();break;
 case "home":stage="setup";g=null;render();break;
 case "rules":show("#rules");break;
-case "menu":show("#menu");break;
+case "menu":$("#seBtn").textContent="効果音: "+(prefs.sound?"ON":"OFF");show("#menu");break;
+case "toggle-sound":prefs.sound=!prefs.sound;$("#seBtn").textContent="効果音: "+(prefs.sound?"ON":"OFF");if(prefs.sound)unlockAudio();break;
 case "rules-from-menu":close("#menu");show("#rules");break;
 case "restart-request":close("#menu");show("#confirm");break;
 case "restart":close("#confirm");g=null;stage="setup";render();break;
