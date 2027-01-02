@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121923">
-<title>VAULT BLUFF — 金庫の心理戦 v6</title>
+<title>VAULT BLUFF — 金庫の心理戦 v8</title>
 <style>
 :root{color-scheme:dark;--bg:#10151e;--panel:#18212d;--line:#344153;--ink:#edf2f7;--muted:#9daec2;--gold:#f6c966;--a:#72d9d1;--b:#f2a1a7;--red:#ff727c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -292,18 +292,105 @@ dialog button{margin-top:15px}
 @media(max-height:740px){.scorecard{margin-bottom:9px;padding-top:7px}.innings th{height:20px}.innings td{height:25px}.strike-summary{margin-top:5px}.scorecard-head{margin-bottom:6px}.phase{margin:0 0 6px}.phase h2{font-size:21px}.clock-board{width:min(100%,340px)}.actions{margin-top:8px}.statusline{min-height:30px}.result-heading h2{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.clock-board *{animation:none!important;transition:none!important}}
 
+
+/* Offline-local peer setup */
+.mode-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.mode-actions .primary,.mode-actions .secondary{font-size:14px;line-height:1.3}
+.pair-screen{padding:7px 0}
+.pair-screen h2{font-size:25px;font-weight:950;margin:6px 0 9px}
+.pair-screen h3{font-size:15px;font-weight:850;margin:15px 0 7px;color:#e9e5d5}
+.pair-screen p{color:#c2ced8;font-size:13px;line-height:1.65}
+.pair-screen .panel{margin-top:16px;padding:15px}
+.pair-screen .hint{color:#a6bac7;font-size:12px;margin-top:10px}
+.pair-screen .notice{margin-top:12px;border-radius:10px;padding:9px 11px;background:#263844;border:1px solid #506578;color:#e0f2f5;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.pair-screen textarea{resize:vertical;width:100%;min-height:72px;max-height:145px;padding:10px;border:1px solid #465d70;border-radius:10px;background:#111b26;color:#e0ecf0;font:12px ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;word-break:break-all}
+.pair-screen .code-label{margin:14px 0 6px;font-size:12px;color:#aec2cd;font-weight:750}
+.pair-screen .copy-row{display:flex;gap:8px;margin-top:9px}
+.pair-screen .copy-row button{flex:1;min-height:42px;font-size:13px}
+.pair-screen .pair-status{display:flex;align-items:center;gap:7px;color:#92e3d0;font-size:12px;font-weight:850;letter-spacing:.06em;margin-bottom:6px}
+.pair-screen .pair-status i{width:9px;height:9px;background:#72d9d1;border-radius:50%;box-shadow:0 0 6px #72d9d177}
+.pair-screen .pair-step{padding:13px 0;border-top:1px solid #334759}
+.pair-screen .pair-step:first-child{border-top:0;padding-top:0}
+.pair-screen .pair-step:last-child{padding-bottom:0}
+.pair-screen .pair-user{display:flex;justify-content:space-between;gap:10px;padding:11px 0;font-size:14px;align-items:center;border-bottom:1px solid #344657}
+.pair-screen .pair-user strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pair-screen .pair-user small{white-space:nowrap;color:#9faebd}
+.net-indicator{font-size:10px;font-weight:800;color:#8ee1d0;letter-spacing:.06em}
+.net-indicator::before{content:"";display:inline-block;width:7px;height:7px;background:#8ee1d0;border-radius:50%;margin-right:5px}
+.watch-copy{padding:8px 0;text-align:center;color:#adc2ce;font-size:13px;line-height:1.55;min-height:38px}
+.pair-error h2{color:#ffb7b9}
+
+/* V8: full-viewport, non-strobing impact effects. */
+.fx-layer{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden;display:grid;place-items:center;isolation:isolate;text-align:center;color:#fff;min-height:100%;font-family:system-ui,-apple-system,sans-serif}
+.fx-layer.hidden{display:none!important}
+.fx-layer::before{position:absolute;inset:0;content:"";z-index:-3}
+.fx-layer::after{position:absolute;inset:0;content:"";z-index:-1;pointer-events:none}
+.fx-shock::before{background:radial-gradient(ellipse at 50% 48%,#091c30c9 5%,#112634cb 48%,#092d4be8 100%);animation:fx-shock-wash 1.95s ease-out both}
+.fx-shock::after{border:5px solid #9aeaff;box-shadow:inset 0 0 60px #70dfffa6,0 0 28px #90f6ff;opacity:.85;animation:fx-electric-border 1.95s ease-out both}
+.fx-content{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(96%,460px);padding:12px;z-index:3}
+.fx-shock .fx-content{animation:fx-shock-enter .6s cubic-bezier(.15,.8,.25,1.05) both}
+.fx-icon{font-size:clamp(85px,24vw,140px);line-height:1.05;margin-bottom:15px;filter:drop-shadow(0 0 15px #b0eaff8c)}
+.fx-shock .fx-icon{animation:fx-skull-shake .55s .07s ease-out both}
+.fx-title{font-weight:1000;line-height:1;font-size:clamp(50px,14vw,86px);letter-spacing:-.065em;text-shadow:0 7px 0 #05121b,0 0 22px #0af3ff88;white-space:nowrap}
+.fx-shock .fx-title{color:#baf8ff;font-style:italic;-webkit-text-stroke:1px #e5feff}
+.fx-subtitle{font-size:clamp(19px,5.5vw,27px);font-weight:900;color:#e7faff;margin-top:12px;text-shadow:0 2px 8px #000d;max-width:100%;overflow-wrap:anywhere}
+.fx-detail{font-size:15px;font-weight:800;color:#d3e8ec;margin-top:9px;max-width:100%;overflow-wrap:anywhere}
+.fx-bolt{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);z-index:-2;transform:translate(-50%,-50%) rotate(var(--a));background:linear-gradient(90deg,#3bafff,#e1fbff,#4bc9ff);clip-path:polygon(0 50%,23% 34%,18% 60%,49% 17%,43% 46%,77% 22%,70% 56%,100% 8%,83% 72%,87% 48%,53% 89%,58% 60%,21% 95%,29% 66%);filter:drop-shadow(0 0 12px #78e6ff);animation:fx-bolt-surge 1.95s ease-out both;opacity:.9}
+.fx-branch{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:2.5px;transform:rotate(var(--a));background:#b8f4ff;box-shadow:0 0 6px 2px #369eff96;border-radius:5px;opacity:.8;z-index:-2;animation:fx-bolt-surge 1.95s ease-out both}
+@keyframes fx-shock-wash{0%{opacity:.12}12%{opacity:1}74%{opacity:1}100%{opacity:0}}
+@keyframes fx-electric-border{0%{opacity:0}17%{opacity:1}65%{opacity:.8}100%{opacity:0}}
+@keyframes fx-bolt-surge{0%{opacity:0}15%{opacity:1}70%{opacity:.9}100%{opacity:0}}
+@keyframes fx-shock-enter{0%{transform:scale(.55);opacity:.1}44%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes fx-skull-shake{0%,100%{transform:translateX(0) rotate(0)}18%{transform:translateX(-8px) rotate(-6deg)}38%{transform:translateX(8px) rotate(6deg)}57%{transform:translateX(-5px) rotate(-4deg)}77%{transform:translateX(4px) rotate(2deg)}}
+#app.fx-app-shock{animation:fx-screen-jolt .52s ease-out 1}
+@keyframes fx-screen-jolt{0%,100%{transform:translateX(0)}18%{transform:translateX(-6px)}38%{transform:translateX(6px)}62%{transform:translateX(-4px)}82%{transform:translateX(2px)}}
+.fx-party::before,.fx-win::before{background:radial-gradient(ellipse at 50% 42%,#b68938df,#51351dea 42%,#101c30df 82%);animation:fx-party-wash 2.2s ease-out both}
+.fx-party::after,.fx-win::after{background:repeating-conic-gradient(from 10deg at 50% 48%,#ffe1a50b 0deg 12deg,#ffe1a52a 12deg 23deg);animation:fx-rays 1.8s ease-out both;z-index:-2}
+.fx-party .fx-content,.fx-win .fx-content{animation:fx-celebrate .52s cubic-bezier(.18,.85,.32,1.22) both}
+.fx-party .fx-title,.fx-win .fx-title{font-size:clamp(60px,18vw,112px);color:#fff0a6;text-shadow:0 6px 0 #9b651d,0 0 24px #ffce6dba;letter-spacing:-.065em;transform:rotate(-4deg);-webkit-text-stroke:1.4px #fff4bf}
+.fx-party .fx-icon,.fx-win .fx-icon{filter:drop-shadow(0 0 20px #ffd76999);animation:fx-icon-bounce .7s cubic-bezier(.2,.75,.25,1.1) both}
+.fx-gain{font-size:clamp(44px,13vw,72px);font-weight:1000;line-height:1;color:#fff7d9;text-shadow:0 4px 0 #a97327,0 0 15px #ffdd6c;letter-spacing:-.055em;margin-top:16px}
+.fx-gain small{font-size:.33em;letter-spacing:0}
+.fx-confetti{position:absolute;left:var(--x);top:-25px;width:var(--size);height:calc(var(--size)*1.7);background:var(--color);border-radius:2px;z-index:1;opacity:0;animation:fx-confetti-drop var(--dur) var(--delay) linear both}
+@keyframes fx-party-wash{0%{opacity:.15}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes fx-rays{0%{transform:scale(.65);opacity:.3}45%{opacity:.9}100%{transform:scale(1.35);opacity:.1}}
+@keyframes fx-celebrate{0%{transform:scale(.4) translateY(20px);opacity:.1}50%{transform:scale(1.08) translateY(-5px);opacity:1}100%{transform:scale(1) translateY(0);opacity:1}}
+@keyframes fx-icon-bounce{0%{transform:scale(.55) translateY(18px)}52%{transform:scale(1.17) translateY(-9px)}100%{transform:scale(1) translateY(0)}}
+@keyframes fx-confetti-drop{0%{opacity:0;transform:translate3d(0,-10vh,0) rotate(0)}12%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),115vh,0) rotate(var(--rot))}}
+.fx-lose::before{background:radial-gradient(ellipse at 50% 36%,#422633e8,#181a2be9 57%,#070e19f2);animation:fx-party-wash 2.2s ease-out both}
+.fx-lose::after{box-shadow:inset 0 0 85px #c14e5f48}
+.fx-lose .fx-content{animation:fx-lose-enter .72s cubic-bezier(.12,.7,.3,1) both}
+.fx-lose .fx-title{color:#fb9fa9;font-size:clamp(52px,16vw,99px);text-shadow:0 6px 0 #572338,0 0 14px #f4697844}
+.fx-lose .fx-icon{filter:drop-shadow(0 0 14px #d77a8777)}
+.fx-draw::before{background:radial-gradient(ellipse at 50% 35%,#516072da,#141d29e9);animation:fx-party-wash 2.2s ease-out both}
+.fx-draw .fx-title{color:#e3f0ff;text-shadow:0 5px 0 #35495c}
+@keyframes fx-lose-enter{0%{transform:translateY(-30px) scale(1.25);opacity:0}50%{opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+.fx-layer .fx-content{animation-fill-mode:both}
+.final-screen .final-outcome{display:inline-block;font-weight:1000;font-size:13px;letter-spacing:.16em;margin:0 0 8px;padding:6px 11px;border:1px solid #b29963;color:#f6d993;border-radius:6px;background:#533d223f}
+.final-screen .final-outcome.loss{color:#ffacb6;border-color:#a05b65;background:#6c293a40}
+.final-versus{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0 6px}
+.final-player{padding:12px 8px;border-radius:12px;background:#192631;border:1px solid #46505d;overflow:hidden}
+.final-player.winner{border-color:#f6c966;background:linear-gradient(150deg,#50442b,#243234);box-shadow:0 0 16px #f6c96625}
+.final-player.loser{border-color:#714953;background:#2d252f}
+.final-player strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;margin:5px 0}
+.final-player b{display:block;font-size:31px;font-variant-numeric:tabular-nums}
+.final-player small{font-size:10px;font-weight:800;letter-spacing:.1em;color:#adb9c7}
+.final-player.winner small{color:#f8d68a}
+.final-player.loser small{color:#f0a2ae}
+@media(prefers-reduced-motion:reduce){.fx-layer *,#app.fx-app-shock{animation:none!important}.fx-confetti{opacity:0}.fx-bolt,.fx-branch{opacity:.75}.fx-layer::before,.fx-layer::after{animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-<header class="top"><div class="brand">VAULT BLUFF<small>金庫の心理戦</small></div><button class="iconbtn hidden" id="menuBtn" data-action="menu">メニュー</button></header>
+<header class="top"><div class="brand">VAULT BLUFF<small id="netIndicator">金庫の心理戦</small></div><button class="iconbtn hidden" id="menuBtn" data-action="menu">メニュー</button></header>
 <main id="main" aria-live="off"></main>
 </div>
+<div class="fx-layer hidden" id="fxLayer" aria-hidden="true"></div>
 <dialog id="rules">
 <h2>遊び方</h2>
-<p>2人で1台のスマホを使う金庫の心理戦。1〜12点の椅子を両者で共有します。</p>
-<h3>1　罠を仕掛ける</h3><p>仕掛け役は残っている椅子から1つを選び、秘密の罠を仕掛けます。決めたら相手にスマホを渡してください。</p>
-<h3>2　試しに座る</h3><p>ここからは2人で画面を見ます。回収役は椅子をタップして着席。何度でも座り直せます。これだけでは結果は出ません。</p>
+<p>1台を交互に使う対戦、または同じWi-Fiの2台での対戦ができます。1〜12点の椅子を両者で共有します。</p>
+<h3>1　罠を仕掛ける</h3><p>仕掛け役は残っている椅子から1つを選び、秘密の罠を仕掛けます。1台対戦では相手にスマホを渡し、2台対戦では確定すると相手側に選択画面が出ます。</p>
+<h3>2　試しに座る</h3><p>1台対戦では2人で画面を見ます。2台対戦では着席位置が相手の端末にも表示されます。回収役は椅子をタップして着席。何度でも座り直せます。これだけでは結果は出ません。</p>
 <h3>3　席を確定</h3><p>「確定」を押して判定。安全ならその数字が得点となり、椅子は両者の盤面で選べなくなります。感電の場合は0点、椅子は残ります。仕掛け役にも得点は入りません。1つ選んだら攻守交代です。</p>
 <h3>4　勝敗</h3><p>9回表・裏まで対戦します。先に40点以上を獲得したプレイヤーは即勝利。先に3回感電したプレイヤーは即敗北。椅子が残り1つになった場合、または9回裏が終わった場合は、その時点で得点が高い方の勝ち。同点は引き分けです。</p>
 <button class="primary" data-action="close-rules">閉じる</button>
@@ -321,9 +408,11 @@ const cleanName=(v,fallback)=>Array.from(v.trim()).slice(0,12).join("")||fallbac
 const values=Array.from({length:12},(_,i)=>i+1);
 const maxTurns=18;
 const winningScore=40;
-let prefs={names:["プレイヤー1","プレイヤー2"],sound:true};
+let prefs={names:["プレイヤー1","プレイヤー2"],sound:true,netName:"プレイヤー",netNotice:""};
 let g=null,stage="setup",chosen=null,preview=null,busy=false;
 let audioCtx=null;
+let net=null;
+let fxBusy=false,fxTimer=null,fxToken=0;
 function n(i){return escapeHTML(g.names[i])}
 function remaining(){return values.filter(v=>g.owners[v]===null).length}
 function inning(turn=g.turn){return Math.floor(turn/2)+1}
@@ -335,7 +424,8 @@ g={names:prefs.names.slice(),turn:0,firstRunner:Math.floor(Math.random()*2),scor
 startTurn();
 }
 function startTurn(){
-g.runner=(g.firstRunner+g.turn)%2;g.trapper=1-g.runner;g.trap=null;g.result=null;chosen=null;preview=null;busy=false;stage="pass-trapper";render();
+clearFx();g.runner=(g.firstRunner+g.turn)%2;g.trapper=1-g.runner;g.trap=null;g.commit=null;g.result=null;chosen=null;preview=null;busy=false;
+if(net){net.secret=null;net.nextMe=false;net.nextPeer=false;stage=net.index===g.trapper?"trap":"wait-trap"}else stage="pass-trapper";render();
 }
 function actionButton(label,act,cls="primary",disabled=false){return '<button class="'+cls+'" data-action="'+act+'"'+(disabled?' disabled':'')+'>'+label+'</button>'}
 function strikeLights(i){
@@ -379,17 +469,18 @@ return '<div class="clock-board" aria-label="時計配置の12席">'+centerPanel
  else if(mode==="result"){disabled=true;if(v===g.trap){state+=" revealed-trap";label="罠の位置"}else{state+=" closed-result";label="未選択"}}
  else if(mode==="resolve"){disabled=true;if(preview===v){state+=" resolving";label="判定中";seated=true}}
  else if(mode==="trap"&&chosen===v){state+=" selected";label="罠を設置"}
- else if(mode==="open"&&preview===v){state+=" preview";label="着席中";seated=true}
+ else if((mode==="open"||mode==="watch")&&preview===v){state+=" preview";label="着席中";seated=true}
+ if(mode==="watch")disabled=true;
  const mark=mode==="trap"?'aria-pressed="'+(chosen===v)+'"':mode==="open"?'aria-pressed="'+(preview===v)+'"':'';
  return '<button '+(disabled?'disabled ':'')+'class="clock-chair '+state+'" data-action="tile" data-value="'+v+'" aria-label="'+v+'点 '+label+'" '+mark+' style="--x:'+x.toFixed(2)+'%;--y:'+y.toFixed(2)+'%;--seat:'+colors[g.runner]+'"><span class="chair-object" aria-hidden="true"><i class="chair-back"></i><i class="chair-cushion"></i><i class="chair-leg left"></i><i class="chair-leg right"></i></span>'+(seated?seatedIcon():"")+'<span class="chair-number">'+v+'</span>'+(zap?'<i class="zap left" aria-hidden="true"></i><i class="zap right" aria-hidden="true"></i>':"")+'</button>';
 }).join("")+"</div>";
 }
-function setup(){return '<div class="screen"><div class="hero"><div class="hero-lock" aria-hidden="true"></div><h1>VAULT <span>BLUFF</span></h1><div class="subtitle">金庫の心理戦</div><p class="intro">一つの罠。十二の椅子。<br>相手の表情を読み切れ。</p></div><div class="panel"><div class="names"><div><label style="color:'+colors[0]+'" for="name0">プレイヤー1</label><input maxlength="12" autocomplete="off" id="name0" value="'+escapeHTML(prefs.names[0])+'"></div><div><label style="color:'+colors[1]+'" for="name1">プレイヤー2</label><input maxlength="12" autocomplete="off" id="name1" value="'+escapeHTML(prefs.names[1])+'"></div></div><div class="rule-strip"><span>9回表裏</span><span>40点で勝利</span><span>3回で敗北</span></div><div class="actions">'+actionButton("対戦開始","start")+'</div><button class="help-link" data-action="rules">遊び方を見る</button></div></div>'}
+function setup(){return '<div class="screen"><div class="hero"><div class="hero-lock" aria-hidden="true"></div><h1>VAULT <span>BLUFF</span></h1><div class="subtitle">金庫の心理戦</div><p class="intro">一つの罠。十二の椅子。<br>相手の表情を読み切れ。</p></div><div class="panel"><div class="names"><div><label style="color:'+colors[0]+'" for="name0">プレイヤー1</label><input maxlength="12" autocomplete="off" id="name0" value="'+escapeHTML(prefs.names[0])+'"></div><div><label style="color:'+colors[1]+'" for="name1">プレイヤー2</label><input maxlength="12" autocomplete="off" id="name1" value="'+escapeHTML(prefs.names[1])+'"></div></div><div class="rule-strip"><span>9回表裏</span><span>40点で勝利</span><span>3回で敗北</span></div><div class="mode-actions">'+actionButton("1台で対戦","start")+actionButton("2台で対戦","pair-select","secondary")+'</div><button class="help-link" data-action="rules">遊び方を見る</button></div></div>'}
 function handoff(trapper){
 const i=trapper?g.trapper:g.runner;
 return '<div class="screen"><div class="handoff" style="--accent:'+colors[i]+'"><div class="pass-icon" aria-hidden="true">⇄</div><div class="role-label">'+turnLabel()+' · '+(trapper?"仕掛け役":"回収役")+'</div><h2>'+n(i)+' に<br>スマホを渡してね</h2><p class="detail">'+(trapper?"相手に見られないように、罠の場所を決めます。":"ここからは2人で画面を見てね。相手の表情を読みながら、どの金庫を開けるか決めよう。")+'</p>'+actionButton("準備OK","ready")+'</div></div>';
 }
-function trap(){return '<div class="screen">'+phase("仕掛け役 · "+n(g.trapper),"罠を仕掛ける","相手が座りそうな椅子を1つ選ぶ",g.trapper)+board("trap")+'<div class="statusline">'+(chosen===null?"罠の位置は相手に見えません。":chosen+'番の椅子を選択中')+'</div><div class="actions">'+actionButton("罠を確定して渡す","lock-trap","primary",chosen===null)+'</div></div>'}
+function trap(){return '<div class="screen">'+phase("仕掛け役 · "+n(g.trapper),"罠を仕掛ける","相手が座りそうな椅子を1つ選ぶ",g.trapper)+board("trap")+'<div class="statusline">'+(chosen===null?"罠の位置は相手に見えません。":chosen+'番の椅子を選択中')+'</div><div class="actions">'+actionButton(net?"罠を確定":"罠を確定して渡す","lock-trap","primary",chosen===null||busy)+'</div></div>'}
 function open(){
 const selected=preview!==null,resolving=stage==="resolve";
 let hint=resolving?"結果が出るまでお待ちください。":selected?'<span class="selection-status" style="--seat:'+colors[g.runner]+'"><i class="seat-dot"></i>'+preview+'番に着席中</span>':"気になる椅子をタップして着席しよう。";
@@ -399,12 +490,15 @@ function result(){
 const r=g.result;
 const msg=r.failed?n(g.runner)+' は0点。'+r.value+'番の席は残ります。':n(g.runner)+' が'+r.value+'点獲得。'+r.value+'番の席は消費済み。';
 const decisive=g.end?(g.end.reason==="shock"?"3回目の感電で決着！":g.end.reason==="score"?"40点到達で決着！":g.end.reason==="last"?"残り1席で決着！":"9回裏終了"):"次は攻守交代。";
-return '<div class="screen"><div class="result-heading '+(r.failed?'fail':'')+'"><h2>'+(r.failed?"感電！":"回収成功！")+'</h2><p>'+msg+'</p></div>'+board("result")+'<div class="action-note outcome-note">'+decisive+'</div><div class="actions">'+actionButton(g.end?"最終結果を見る":"攻守交代","next")+'</div></div>';
+return '<div class="screen"><div class="result-heading '+(r.failed?'fail':'')+'"><h2>'+(r.failed?"感電！":"回収成功！")+'</h2><p>'+msg+'</p></div>'+board("result")+'<div class="action-note outcome-note">'+decisive+'</div><div class="actions">'+actionButton(g.end?"最終結果を見る":net&&net.nextMe?"相手の確認を待っています":"攻守交代","next","primary",fxBusy||!!(net&&!g.end&&net.nextMe))+'</div></div>';
 }
 function final(){
- const e=g.end,win=e.winner,a=g.scores[0],b=g.scores[1];
+ const e=g.end,win=e.winner,a=g.scores[0],b=g.scores[1],personalLoss=!!(net&&win!==-1&&net.index!==win);
  const reason=e.reason==="shock"?n(e.loser)+" が3回感電":e.reason==="score"?n(win)+" が40点到達":e.reason==="last"?"残り1席になった":"9回裏終了";
- return '<div class="screen final-screen"><div class="trophy">'+(win===-1?'＝':'🏆')+'</div><h2 style="color:'+(win===-1?"var(--gold)":colors[win])+'">'+(win===-1?'引き分け！':n(win)+' の勝利！')+'</h2><div class="end-reason">'+reason+'</div><p>'+turnLabel()+'で決着 · '+a+' 対 '+b+'</p><div class="actions">'+actionButton("もう一度対戦","rematch")+actionButton("タイトルへ","home","secondary")+'</div></div>';
+ const heading=win===-1?"引き分け！":net?(personalLoss?"あなたの敗北…":"あなたの勝利！"):n(win)+" の勝利！";
+ const badge=win===-1?"DRAW":personalLoss?"DEFEAT":"VICTORY";
+ const players=[0,1].map(i=>'<div class="final-player '+(win===-1?"":i===win?"winner":"loser")+'"><small>'+(win===-1?"DRAW":i===win?"WINNER":"LOSE")+'</small><strong style="color:'+colors[i]+'">'+n(i)+'</strong><b>'+g.scores[i]+'</b><small>感電 '+g.hits[i]+'/3</small></div>').join("");
+ return '<div class="screen final-screen"><div class="trophy">'+(win===-1?'＝':personalLoss?'💀':'🏆')+'</div><div class="final-outcome '+(personalLoss?"loss":"")+'">'+badge+'</div><h2 style="color:'+(win===-1?"var(--gold)":personalLoss?"#f4a3aa":colors[win])+'">'+heading+'</h2><div class="end-reason">'+reason+'</div><p>'+turnLabel()+'で決着 · '+a+' 対 '+b+'</p><div class="final-versus">'+players+'</div><div class="actions">'+actionButton(net&&net.rematchMe?"相手の再戦確認を待っています":"もう一度対戦","rematch","primary",fxBusy||!!(net&&net.rematchMe))+actionButton(net?"接続を終了":"タイトルへ","home","secondary",fxBusy)+'</div></div>';
 }
 function unlockAudio(){
  if(!prefs.sound)return;
@@ -419,22 +513,101 @@ function playEffect(failed){
  try{
  const t=audioCtx.currentTime;
  if(failed){
-  const duration=.38,buf=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*duration),audioCtx.sampleRate),data=buf.getChannelData(0);
-  for(let j=0;j<data.length;j++){const p=j/data.length;data[j]=(Math.random()*2-1)*Math.pow(1-p,1.5)*(0.65+0.35*Math.sin(j*0.11))}
+  const duration=.85,buf=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*duration),audioCtx.sampleRate),data=buf.getChannelData(0);
+  for(let j=0;j<data.length;j++){const p=j/data.length;data[j]=(Math.random()*2-1)*Math.pow(1-p,1.15)*(0.66+0.34*Math.sin(j*0.11))}
   const source=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
   source.buffer=buf;filter.type="bandpass";filter.frequency.value=1150;filter.Q.value=.8;
   gain.gain.setValueAtTime(.14,t);gain.gain.exponentialRampToValueAtTime(.001,t+duration);
   source.connect(filter).connect(gain).connect(audioCtx.destination);source.start(t);
-  const buzz=audioCtx.createOscillator(),bg=audioCtx.createGain();buzz.type="sawtooth";buzz.frequency.setValueAtTime(105,t);buzz.frequency.exponentialRampToValueAtTime(47,t+.25);bg.gain.setValueAtTime(.035,t);bg.gain.exponentialRampToValueAtTime(.001,t+.27);buzz.connect(bg).connect(audioCtx.destination);buzz.start(t);buzz.stop(t+.3);
+  const buzz=audioCtx.createOscillator(),bg=audioCtx.createGain();buzz.type="sawtooth";buzz.frequency.setValueAtTime(105,t);buzz.frequency.exponentialRampToValueAtTime(47,t+.65);bg.gain.setValueAtTime(.047,t);bg.gain.exponentialRampToValueAtTime(.001,t+.7);buzz.connect(bg).connect(audioCtx.destination);buzz.start(t);buzz.stop(t+.74);
  }else{
   // Short, non-musical confirmation bell.
   [880,1760].forEach((f,k)=>{const o=audioCtx.createOscillator(),gain=audioCtx.createGain();o.type="sine";o.frequency.value=f;gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(k?.022:.065,t+.014);gain.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(gain).connect(audioCtx.destination);o.start(t);o.stop(t+.32);});
  }
  }catch(_){}
 }
+function clearFx(){
+ fxToken++;fxBusy=false;
+ if(fxTimer!==null){clearTimeout(fxTimer);fxTimer=null}
+ const layer=$("#fxLayer");if(layer){layer.className="fx-layer hidden";layer.innerHTML=""}
+ const app=$("#app");if(app&&app.classList)app.classList.remove("fx-app-shock");
+}
+function lightningMarkup(){
+ const bolts=[
+ [-3,8,86,21,35],[38,8,64,17,78],[103,6,90,22,140],
+ [1,37,75,22,24],[102,32,76,20,165],[-2,69,85,20,-25],
+ [100,68,87,20,205],[5,98,86,22,-40],[96,98,84,22,220],
+ [15,20,56,15,55],[87,19,60,14,130],[16,83,56,14,-62],
+ [82,82,58,14,235],[50,4,50,11,91]
+ ];
+ const branches=Array.from({length:18},(_,j)=>{
+ const x=j%2===0?Math.floor(Math.random()*27):73+Math.floor(Math.random()*27),y=Math.floor(Math.random()*100),w=12+Math.random()*23,a=(j%2===0?1:-1)*(15+Math.random()*80);
+ return '<i class="fx-branch" style="--x:'+x+'%;--y:'+y+'%;--w:'+w.toFixed(1)+'vw;--a:'+a.toFixed(1)+'deg"></i>';
+ }).join("");
+ return bolts.map(b=>'<i class="fx-bolt" style="--x:'+b[0]+'%;--y:'+b[1]+'%;--w:'+b[2]+'vw;--h:'+b[3]+'vh;--a:'+b[4]+'deg"></i>').join("")+branches;
+}
+function confettiMarkup(count=42){
+ const colors=["#ffd66e","#ff8e9a","#71e6d7","#8ec9ff","#f8f2ce","#f3a2eb"];
+ return Array.from({length:count},(_,j)=>{
+ const x=Math.random()*100,drift=(Math.random()-.5)*48,rot=(Math.random()>.5?1:-1)*(300+Math.random()*520),size=5+Math.random()*7,dur=1.25+Math.random()*.7,delay=Math.random()*.33;
+ return '<i class="fx-confetti" style="--x:'+x.toFixed(1)+'%;--drift:'+drift.toFixed(1)+'vw;--rot:'+rot.toFixed(0)+'deg;--size:'+size.toFixed(1)+'px;--color:'+colors[j%colors.length]+';--dur:'+dur.toFixed(2)+'s;--delay:'+delay.toFixed(2)+'s"></i>';
+ }).join("");
+}
+function showFx(kind,data={}){
+ clearFx();
+ const layer=$("#fxLayer");if(!layer)return;
+ const app=$("#app"),token=fxToken;
+ let art="",inner="",duration=1920;
+ if(kind==="shock"){
+ art=lightningMarkup();
+ inner='<div class="fx-icon">💀</div><div class="fx-title">感電!!</div><div class="fx-subtitle">⚡ '+data.hit+' / 3</div><div class="fx-detail">'+data.player+'　BZZZZT!</div>';
+ duration=1980;
+ if(app&&app.classList)app.classList.add("fx-app-shock");
+ }else if(kind==="party"){
+ art=confettiMarkup(48);
+ inner='<div class="fx-icon">🎉</div><div class="fx-title">YEAH!!</div><div class="fx-gain">+'+data.value+'<small> pt</small></div><div class="fx-subtitle">'+data.player+'　獲得成功！</div>';
+ duration=1840;
+ }else if(kind==="win"){
+ art=confettiMarkup(64);
+ inner='<div class="fx-icon">🏆</div><div class="fx-title">WIN!!</div><div class="fx-subtitle">'+data.player+'</div><div class="fx-detail">'+data.detail+'</div>';
+ duration=2350;
+ }else if(kind==="lose"){
+ inner='<div class="fx-icon">'+(data.shock?"💀":"✕")+'</div><div class="fx-title">LOSE…</div><div class="fx-subtitle">敗北</div><div class="fx-detail">'+data.player+' の勝利</div>';
+ duration=2200;
+ }else{
+ inner='<div class="fx-icon">＝</div><div class="fx-title">DRAW</div><div class="fx-subtitle">引き分け</div>';
+ duration=1850;
+ }
+ fxBusy=true;layer.className="fx-layer fx-"+kind;layer.innerHTML=art+'<div class="fx-content">'+inner+'</div>';
+ fxTimer=setTimeout(()=>{if(token!==fxToken)return;clearFx();render()},duration);
+}
+function playFinalEffect(kind){
+ if(!prefs.sound||!audioCtx||audioCtx.state!=="running")return;
+ try{
+ const t=audioCtx.currentTime;
+ if(kind==="win"){
+ // A bright impact followed by a short celebration-like noise burst (SFX, not music).
+ const o=audioCtx.createOscillator(),a=audioCtx.createGain();o.type="sine";o.frequency.setValueAtTime(660,t);o.frequency.exponentialRampToValueAtTime(1750,t+.3);a.gain.setValueAtTime(.001,t);a.gain.exponentialRampToValueAtTime(.075,t+.055);a.gain.exponentialRampToValueAtTime(.001,t+.55);o.connect(a).connect(audioCtx.destination);o.start(t);o.stop(t+.58);
+ const duration=.95,b=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*duration),audioCtx.sampleRate),d=b.getChannelData(0);
+ for(let j=0;j<d.length;j++){const p=j/d.length;d[j]=(Math.random()*2-1)*Math.sin(Math.PI*p)*(0.65+0.35*Math.sin(j*.003));}
+ const src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();src.buffer=b;f.type="bandpass";f.frequency.value=1450;f.Q.value=.6;gain.gain.setValueAtTime(.06,t);gain.gain.exponentialRampToValueAtTime(.001,t+duration);src.connect(f).connect(gain).connect(audioCtx.destination);src.start(t);
+ }else if(kind==="lose"){
+ const o=audioCtx.createOscillator(),a=audioCtx.createGain();o.type="triangle";o.frequency.setValueAtTime(185,t);o.frequency.exponentialRampToValueAtTime(55,t+.55);a.gain.setValueAtTime(.045,t);a.gain.exponentialRampToValueAtTime(.001,t+.62);o.connect(a).connect(audioCtx.destination);o.start(t);o.stop(t+.65);
+ }
+ }catch(_){}
+}
+function showFinalFx(){
+ const e=g.end,win=e.winner;
+ if(win===-1){showFx("draw");return}
+ const kind=net&&net.index!==win?"lose":"win";
+ const detail=e.reason==="shock"?"相手が3回感電":e.reason==="score"?"40点到達！":"得点で決着！";
+ playFinalEffect(kind);showFx(kind,{player:n(win),detail,shock:e.reason==="shock"});
+}
+
 function beginResolve(){
  if(stage!=="open"||preview===null||busy||g.owners[preview]!==null)return;
  const game=g,turn=g.turn,v=preview;busy=true;unlockAudio();stage="resolve";render();
+ if(net){if(net.index!==g.runner)return;sendGame("select",{value:v});return;}
  setTimeout(()=>{if(g===game&&g.turn===turn&&stage==="resolve")finishTurn(v)},620);
 }
 function finishTurn(v){
@@ -442,7 +615,7 @@ if(stage!=="resolve"||g.result||g.owners[v]!==null)return;
 const failed=v===g.trap;
 if(failed){
 g.hits[g.runner]++;
-if(navigator.vibrate)navigator.vibrate([70,50,100]);
+if(navigator.vibrate)navigator.vibrate([110,45,160,50,170]);
 }else{
 g.scores[g.runner]+=v;g.owners[v]=g.runner;
 }
@@ -452,12 +625,253 @@ if(g.hits[g.runner]>=3)g.end={reason:"shock",winner:g.trapper,loser:g.runner};
 else if(g.scores[g.runner]>=winningScore)g.end={reason:"score",winner:g.runner};
 else if(remaining()===1)g.end={reason:"last",winner:scoreWinner()};
 else if(g.turn===maxTurns-1)g.end={reason:"innings",winner:scoreWinner()};
-stage="result";preview=null;busy=false;playEffect(failed);render();
+stage="result";preview=null;busy=false;playEffect(failed);showFx(failed?"shock":"party",{value:v,hit:g.hits[g.runner],player:n(g.runner)});render();
 }
+// Serverless WebRTC pairing, no public STUN/TURN or third-party scripts.
+// Application messages are exchanged only through the encrypted data channel.
+const NET_VERSION=1;
+function onlineAvailable(){return window.isSecureContext&&typeof window.RTCPeerConnection==="function"&&crypto&&crypto.subtle}
+function randomHex(n=16){return Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,"0")).join("")}
+async function hashTrap(session,turn,value,salt){
+ const bytes=new TextEncoder().encode([session,turn,value,salt].join("|"));
+ const hash=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("");
+}
+function pairSelect(){
+ const available=onlineAvailable();
+ return '<div class="screen pair-screen"><h2>スマホ2台で対戦</h2><p>2台とも同じWi-Fiにつなぎ、片方が部屋を作成、もう片方が参加します。登録・有料サーバーは不要です。</p><div class="panel"><label for="netName">あなたの名前</label><input id="netName" maxlength="12" autocomplete="off" value="'+escapeHTML(prefs.netName)+'"><div class="actions">'+actionButton("部屋を作成","pair-host","primary",!available)+actionButton("部屋に参加","pair-guest","secondary",!available)+'</div>'+(!available?'<div class="notice">2台対戦にはHTTPSとWebRTC対応のブラウザが必要です。GitHub PagesのURLをSafariまたはChromeで開いてください。</div>':'<p class="hint">接続コードをAirDropやメッセージなどで相手と交換します。公共Wi-Fiや端末間通信が禁止されたネットワークでは接続できない場合があります。</p>')+'</div><button class="help-link" data-action="pair-back">タイトルへ戻る</button></div>';
+}
+function codeOutput(){
+ return '<label class="code-label" for="pairOutput">接続コード</label><textarea id="pairOutput" readonly spellcheck="false" aria-label="接続コード">'+escapeHTML(net.code)+'</textarea><div class="copy-row">'+actionButton("コピー","pair-copy","primary")+actionButton("共有…","pair-share","secondary",!navigator.share)+'</div>';
+}
+function codeInput(label){
+ return '<label class="code-label" for="pairInput">'+label+'</label><textarea id="pairInput" maxlength="30000" placeholder="接続コードをここに貼り付け" spellcheck="false" autocapitalize="off" autocomplete="off">'+escapeHTML(net.inputCode||"")+'</textarea>';
+}
+function pairScreen(){
+ let content="";
+ if(net.phase==="connected"){
+ const ready=net.meReady;
+ content='<div class="pair-status"><i></i> 接続済み</div><h2>相手を確認</h2><p>表示された名前が対戦相手であることを確認してください。両方が準備完了すると試合が始まります。</p><div class="panel"><div class="pair-user"><strong>'+escapeHTML(net.name)+'</strong><small>'+(ready?"準備完了":"あなた")+'</small></div><div class="pair-user"><strong>'+escapeHTML(net.peerName||"相手を確認中…")+'</strong><small>'+(net.peerReady?"準備完了":"相手")+'</small></div><div class="actions">'+actionButton(ready?"相手の準備を待っています":"準備OK","pair-ready","primary",ready||!net.peerName)+'</div></div>';
+ }else if(net.phase==="creating"||net.phase==="answering"||net.phase==="connecting"){
+ content='<h2>'+(net.phase==="connecting"?"接続中…":"コードを生成中…")+'</h2><p>2台を同じWi-Fiにつなぎ、画面を閉じずにお待ちください。</p><div class="panel"><p>少し時間がかかる場合があります。</p></div>';
+ }else if(net.role==="host"&&net.phase==="offer-ready"){
+ content='<h2>部屋を作成</h2><p>次のコードを参加する人に送り、相手から返ってくるコードを貼り付けます。</p><div class="panel"><div class="pair-step"><h3>① 招待コードを送る</h3>'+codeOutput()+'</div><div class="pair-step"><h3>② 相手の返信コードを貼る</h3>'+codeInput("返信コード")+'<div class="actions">'+actionButton("接続する","pair-submit")+'</div></div></div>';
+ }else if(net.role==="guest"&&net.phase==="enter-offer"){
+ content='<h2>部屋に参加</h2><p>部屋を作った人から受け取った招待コードを貼り付けます。</p><div class="panel">'+codeInput("招待コード")+'<div class="actions">'+actionButton("返信コードを作る","pair-submit")+'</div></div>';
+ }else if(net.role==="guest"&&net.phase==="answer-ready"){
+ content='<h2>返信コードを送る</h2><p>このコードを部屋を作った人に送ってください。その人が貼り付けると接続できます。</p><div class="panel">'+codeOutput()+'<p class="hint">返信コード送信後はこの画面を開いたまま待ってください。</p></div>';
+ }else{content='<h2>接続準備中</h2><p>お待ちください。</p>';}
+ return '<div class="screen pair-screen">'+content+(net.message?'<div class="notice">'+escapeHTML(net.message)+'</div>':'')+'<p class="hint">コードは対戦相手だけと交換してください。つながった後は暗号化された端末間通信を使います。</p><button class="help-link" data-action="pair-back">接続を終了して戻る</button></div>';
+}
+function netErrorScreen(){
+ return '<div class="screen pair-screen pair-error"><h2>接続が終了しました</h2><p>'+escapeHTML(net&&net.message||"相手との通信が切断されました。")+'</p><div class="actions">'+actionButton("タイトルへ戻る","pair-back")+'</div><p class="hint">同じWi-Fiか、端末間通信が可能なネットワークかを確認してください。再接続時は新しい対戦になります。</p></div>';
+}
+function watchScreen(){
+ const waiting=stage==="wait-trap";
+ return '<div class="screen">'+phase(waiting?"回収役 · "+n(g.runner):"仕掛け役 · "+n(g.trapper),waiting?"相手が罠を設定中":"相手の選択を待つ",waiting?"罠の位置は非公開です":"相手が座った位置がここに表示されます",waiting?g.runner:g.trapper)+board("watch")+'<div class="watch-copy">'+(waiting?"相手が罠を確定すると選択できます。":preview===null?"相手が着席すると表示されます。":preview+"番に着席中…")+'</div></div>';
+}
+function closeTransport(t){
+ if(!t)return;t.closing=true;
+ try{if(t.dc)t.dc.close()}catch(_){}
+ try{if(t.pc)t.pc.close()}catch(_){}
+}
+function resetToSetup(){
+ clearFx();const old=net;net=null;closeTransport(old);g=null;chosen=null;preview=null;busy=false;stage="setup";render();
+}
+function netFail(message){
+ if(!net||net.closing)return;clearFx();net.message=message;closeTransport(net);stage="net-error";busy=false;render();
+}
+function packCode(type,sdp){
+ const bytes=new TextEncoder().encode(JSON.stringify({v:NET_VERSION,t:type,s:sdp}));
+ let bin="";for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+ return "VB1:"+btoa(bin);
+}
+function unpackCode(text,type){
+ const code=String(text||"").trim().replace(/\s/g,"");
+ if(code.length>30000||!code.startsWith("VB1:"))throw Error("接続コードを確認してください。");
+ try{
+ const bin=atob(code.slice(4)),bytes=Uint8Array.from(bin,x=>x.charCodeAt(0));
+ const x=JSON.parse(new TextDecoder().decode(bytes));
+ if(x.v!==NET_VERSION||x.t!==type||typeof x.s!=="string"||x.s.length>20000||!x.s.startsWith("v=0"))throw Error();
+ return {type,sdp:x.s};
+ }catch(_){throw Error(type==="offer"?"招待コードを貼ってください。":"返信コードを貼ってください。")}
+}
+function createPeer(t){
+ const pc=new window.RTCPeerConnection({iceServers:[]});
+ t.pc=pc;
+ pc.ondatachannel=e=>{if(net!==t||t.closing)return;if(t.role!=="guest"||t.dc){e.channel.close();return}attachChannel(t,e.channel)};
+ pc.onconnectionstatechange=()=>{
+ if(net!==t||t.closing)return;
+ if(pc.connectionState==="failed"||pc.connectionState==="closed")netFail("端末間通信を確立できませんでした。同じWi-Fiで再度接続してください。");
+ };
+ return pc;
+}
+function gatherIce(pc){
+ if(pc.iceGatheringState==="complete")return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+ let done=false;
+ const cleanup=()=>{pc.removeEventListener("icegatheringstatechange",check);clearTimeout(timer)};
+ const check=()=>{if(done)return;if(pc.iceGatheringState==="complete"){done=true;cleanup();resolve()}};
+ const timer=setTimeout(()=>{if(!done){done=true;cleanup();reject(Error("接続候補の取得がタイムアウトしました。再度お試しください。"))}},15000);
+ pc.addEventListener("icegatheringstatechange",check);check();
+ });
+}
+function ensureCandidate(pc){
+ const s=pc.localDescription&&pc.localDescription.sdp||"";
+ if(!s.includes("a=candidate:"))throw Error("端末の接続候補を取得できません。同じWi-Fiへの接続を確認してください。");
+ return s;
+}
+async function startPair(role){
+ if(!onlineAvailable())return;
+ const t={role,index:role==="host"?0:1,name:cleanName(prefs.netName,"プレイヤー"),peerName:"",phase:role==="host"?"creating":"enter-offer",code:"",inputCode:"",message:"",pc:null,dc:null,closing:false,meReady:false,peerReady:false,session:null,queue:Promise.resolve(),rematchMe:false,rematchPeer:false};
+ net=t;g=null;stage="pair";unlockAudio();render();
+ try{
+ const pc=createPeer(t);
+ if(role==="host"){
+ attachChannel(t,pc.createDataChannel("vault-bluff-v1",{ordered:true}));
+ const offer=await pc.createOffer();await pc.setLocalDescription(offer);await gatherIce(pc);
+ if(net!==t||t.closing)return;
+ t.code=packCode("offer",ensureCandidate(pc));t.phase="offer-ready";render();
+ }
+ }catch(e){if(net===t&&!t.closing)netFail(e.message||"接続の準備ができませんでした。")}
+}
+async function submitPairCode(){
+ const t=net;if(!t||t.closing||stage!=="pair")return;
+ try{
+ if(t.role==="guest"&&t.phase==="enter-offer"){
+ const desc=unpackCode(t.inputCode,"offer");t.message="";t.phase="answering";render();
+ try{
+ await t.pc.setRemoteDescription(desc);
+ const answer=await t.pc.createAnswer();await t.pc.setLocalDescription(answer);await gatherIce(t.pc);
+ if(net!==t||t.closing)return;
+ t.code=packCode("answer",ensureCandidate(t.pc));t.inputCode="";t.phase="answer-ready";render();
+ }catch(e){if(net===t&&!t.closing)netFail(e.message||"返信コードを作れませんでした。")}
+ }else if(t.role==="host"&&t.phase==="offer-ready"){
+ const desc=unpackCode(t.inputCode,"answer");t.message="";t.phase="connecting";render();
+ try{await t.pc.setRemoteDescription(desc);if(net===t&&!t.closing&&t.phase!=="connected")setTimeout(()=>{if(net===t&&!t.closing&&t.phase==="connecting")netFail("接続がタイムアウトしました。両方を同じWi-Fiにつないで再度お試しください。")},25000)}catch(e){if(net===t&&!t.closing)netFail(e.message||"返信コードを適用できませんでした。")}
+ }
+ }catch(e){if(net===t&&!t.closing){t.message=e.message||"接続コードが正しくありません。";render();}}
+}
+async function copyPairCode(){
+ const t=net;if(!t||!t.code)return;
+ try{await navigator.clipboard.writeText(t.code);if(net===t){t.message="コピーしました。相手だけに送ってください。";render()}}
+ catch(_){const el=$("#pairOutput");if(el){el.focus();el.select();el.setSelectionRange(0,el.value.length)}}
+}
+async function sharePairCode(){
+ const t=net;if(!t||!t.code||!navigator.share)return;
+ try{await navigator.share({text:t.code})}catch(e){if(e.name!=="AbortError"&&net===t){t.message="共有できませんでした。コピーして送ってください。";render()}}
+}
+function attachChannel(t,dc){
+ t.dc=dc;
+ dc.onopen=()=>{
+ if(net!==t||t.closing)return;
+ t.phase="connected";t.message="";stage="pair";render();
+ sendNet({type:"hello",version:NET_VERSION,name:t.name});
+ };
+ dc.onmessage=e=>{
+ if(net!==t||t.closing)return;
+ if(typeof e.data!=="string"||e.data.length>16000){netFail("不正な通信データを受信しました。");return}
+ t.queue=t.queue.then(async()=>{if(net!==t||t.closing)return;let m;try{m=JSON.parse(e.data)}catch(_){throw Error("通信データが正しくありません。")}await receiveNet(t,m)}).catch(e=>{if(net===t&&!t.closing)netFail(e.message||"通信内容を確認できませんでした。")});
+ };
+ dc.onclose=()=>{if(net===t&&!t.closing)netFail("相手との接続が終了しました。")};
+ dc.onerror=()=>{if(net===t&&!t.closing)netFail("通信エラーが発生しました。")};
+}
+function sendNet(m){
+ if(!net||net.closing||!net.dc||net.dc.readyState!=="open"){if(net&&!net.closing)netFail("通信が切断されました。");return false}
+ try{net.dc.send(JSON.stringify(m));return true}catch(_){netFail("通信の送信に失敗しました。");return false}
+}
+function sendGame(type,data){return sendNet({type,s:net.session,turn:g.turn,...data})}
+function pairReady(){
+ if(!net||stage!=="pair"||net.phase!=="connected"||!net.peerName||net.meReady)return;
+ unlockAudio();net.meReady=true;if(!sendNet({type:"ready"}))return;render();maybeStartOnline();
+}
+function maybeStartOnline(){
+ if(net&&net.role==="host"&&stage==="pair"&&net.meReady&&net.peerReady&&net.peerName)launchOnline();
+}
+function launchOnline(){
+ const t=net;if(!t||t.role!=="host")return;
+ const session=randomHex(),firstRunner=Math.floor(Math.random()*2),names=[t.name,t.peerName];
+ if(!sendNet({type:"game_start",s:session,firstRunner,names}))return;
+ initOnline(session,firstRunner,names);
+}
+function initOnline(session,firstRunner,names){
+ net.session=session;net.rematchMe=false;net.rematchPeer=false;
+ g={names:names.slice(),turn:0,firstRunner,scores:[0,0],hits:[0,0],owners:Array(13).fill(null),history:[],end:null};
+ startTurn();
+}
+function validValue(v){return Number.isInteger(v)&&v>=1&&v<=12&&g.owners[v]===null}
+function validHex(s,n){return typeof s==="string"&&s.length===n&&/^[0-9a-f]+$/.test(s)}
+async function lockOnlineTrap(){
+ const t=net,v=chosen,turn=g.turn,game=g;
+ if(!t||t.index!==g.trapper||stage!=="trap"||!validValue(v)||busy)return;
+ unlockAudio();busy=true;render();
+ try{
+ const salt=randomHex(),hash=await hashTrap(t.session,turn,v,salt);
+ if(net!==t||t.closing||g!==game||g.turn!==turn||stage!=="trap")return;
+ t.secret={turn,value:v,salt,hash};g.commit=hash;g.trap=v;chosen=null;preview=null;busy=false;stage="watch";
+ if(sendGame("trap_commit",{hash}))render();
+ }catch(_){if(net===t&&!t.closing)netFail("罠の固定に失敗しました。")}
+}
+function advanceIfReady(){
+ if(!net||stage!=="result"||g.end||!net.nextMe||!net.nextPeer)return;
+ g.turn++;startTurn();
+}
+function readyRematch(){
+ if(!net||stage!=="final"||net.rematchMe)return;
+ net.rematchMe=true;unlockAudio();
+ if(sendGame("rematch",{})){render();if(net.role==="host"&&net.rematchPeer)launchOnline()}
+}
+async function receiveNet(t,m){
+ if(!m||typeof m!=="object"||typeof m.type!=="string")throw Error("無効な通信データです。");
+ if(m.type==="hello"){
+ if(stage!=="pair"||t.phase!=="connected"||t.peerName||m.version!==NET_VERSION||typeof m.name!=="string")throw Error("対応していない接続です。両方とも同じ最新版を開いてください。");
+ t.peerName=cleanName(m.name,"プレイヤー");render();return;
+ }
+ if(m.type==="ready"){
+ if(stage!=="pair"||!t.peerName)return;t.peerReady=true;render();maybeStartOnline();return;
+ }
+ if(m.type==="game_start"){
+ if(t.role!=="guest"||!validHex(m.s,32)||![0,1].includes(m.firstRunner)||!Array.isArray(m.names)||m.names.length!==2||m.names[0]!==t.peerName||m.names[1]!==t.name)throw Error("対戦開始情報を確認できませんでした。");
+ if(!((stage==="pair"&&t.meReady&&t.peerReady)||(g&&g.end&&t.rematchMe&&t.rematchPeer)))throw Error("準備完了を確認できませんでした。");
+ initOnline(m.s,m.firstRunner,m.names);return;
+ }
+ if(!g||m.s!==t.session||m.turn!==g.turn)return; // Stale rounds are ignored.
+ if(m.type==="trap_commit"){
+ if(t.index!==g.runner||stage!=="wait-trap"||!validHex(m.hash,64)||g.commit!==null)throw Error("罠の固定情報が正しくありません。");
+ g.commit=m.hash;g.trap=null;preview=null;stage="open";render();return;
+ }
+ if(m.type==="preview"){
+ if(t.index!==g.trapper||stage!=="watch"||!validValue(m.value))return;
+ preview=m.value;render();return;
+ }
+ if(m.type==="select"){
+ if(t.index!==g.trapper||stage!=="watch"||!validValue(m.value)||!t.secret||t.secret.turn!==g.turn||!g.commit)throw Error("選択確定情報が正しくありません。");
+ const v=m.value,game=g,turn=g.turn,secret=t.secret;preview=v;busy=true;stage="resolve";render();
+ setTimeout(()=>{if(net!==t||t.closing||g!==game||g.turn!==turn||stage!=="resolve")return;if(sendGame("reveal",{value:v,trap:secret.value,salt:secret.salt})){g.trap=secret.value;finishTurn(v)}},620);
+ return;
+ }
+ if(m.type==="reveal"){
+ if(t.index!==g.runner||stage!=="resolve"||m.value!==preview||!validValue(m.value)||!validValue(m.trap)||!validHex(m.salt,32)||!validHex(g.commit,64))throw Error("罠の開示情報が正しくありません。");
+ const v=m.value,game=g,turn=g.turn;
+ const actual=await hashTrap(t.session,g.turn,m.trap,m.salt);
+ if(net!==t||t.closing||g!==game||g.turn!==turn||stage!=="resolve")return;
+ if(actual!==g.commit)throw Error("罠の設定と開示が一致しません。対戦を終了しました。");
+ g.trap=m.trap;finishTurn(v);return;
+ }
+ if(m.type==="advance"){
+ if(stage!=="result"||g.end)return;t.nextPeer=true;advanceIfReady();return;
+ }
+ if(m.type==="rematch"){
+ if(!g.end)return;t.rematchPeer=true;if(t.role==="host"&&t.rematchMe)launchOnline();return;
+ }
+ throw Error("未対応の通信データです。");
+}
+
 function render(){
-$("#menuBtn").classList.toggle("hidden",stage==="setup");
-const html=stage==="setup"?setup():stage==="pass-trapper"?handoff(true):stage==="pass-runner"?handoff(false):stage==="trap"?trap():(stage==="open"||stage==="resolve")?open():stage==="result"?result():final();
-main.innerHTML=(g&&stage!=="setup"?scorePanel():"")+html;window.scrollTo(0,0);
+ $("#menuBtn").classList.toggle("hidden",!g||stage==="net-error"||stage==="pair"||stage==="pair-select");
+ const ind=$("#netIndicator");if(ind){ind.textContent=net&&net.dc&&net.dc.readyState==="open"?"2台対戦 · 接続中":"金庫の心理戦";ind.classList.toggle("net-indicator",!!(net&&net.dc&&net.dc.readyState==="open"));}
+ const html=stage==="setup"?setup():stage==="pair-select"?pairSelect():stage==="pair"?pairScreen():stage==="net-error"?netErrorScreen():stage==="pass-trapper"?handoff(true):stage==="pass-runner"?handoff(false):stage==="trap"?trap():stage==="wait-trap"||stage==="watch"?watchScreen():stage==="open"||stage==="resolve"?open():stage==="result"?result():final();
+ main.innerHTML=(g&&stage!=="setup"&&stage!=="pair"&&stage!=="pair-select"?scorePanel():"")+html;window.scrollTo(0,0);
 }
 function rememberNames(){if(stage!=="setup")return;prefs.names=[cleanName($("#name0").value,"プレイヤー1"),cleanName($("#name1").value,"プレイヤー2")]}
 function close(id){let d=$(id);if(d.open)d.close()}
@@ -465,28 +879,36 @@ function show(id){let d=$(id);if(!d.open)d.showModal()}
 function handle(action,el){
 switch(action){
 case "start":if(stage==="setup"){rememberNames();start()}break;
+case "pair-select":if(stage==="setup"){rememberNames();prefs.netName=prefs.names[0];stage="pair-select";render()}break;
+case "pair-host":case "pair-guest":if(stage==="pair-select"){prefs.netName=cleanName($("#netName").value,"プレイヤー");startPair(action==="pair-host"?"host":"guest")}break;
+case "pair-submit":if(stage==="pair"&&net)submitPairCode();break;
+case "pair-copy":if(net&&net.code)copyPairCode();break;
+case "pair-share":if(net&&net.code)sharePairCode();break;
+case "pair-ready":pairReady();break;
+case "pair-back":resetToSetup();break;
 case "ready":if(stage==="pass-trapper"){stage="trap";render()}else if(stage==="pass-runner"){stage="open";render()}break;
 case "tile":{
 const v=Number(el.dataset.value);
 if(!Number.isInteger(v)||v<1||v>12||busy||!g||g.owners[v]!==null)return;
-if(stage==="trap"){chosen=v;render()}else if(stage==="open"){preview=v;render()}break;
+if(stage==="trap"){chosen=v;render()}else if(stage==="open"){preview=v;render();if(net)sendGame("preview",{value:v})}break;
 }
-case "lock-trap":if(stage!=="trap"||chosen===null||g.owners[chosen]!==null)return;g.trap=chosen;chosen=null;stage="pass-runner";render();break;
+case "lock-trap":if(stage!=="trap"||chosen===null||busy||g.owners[chosen]!==null)return;if(net){lockOnlineTrap();break}g.trap=chosen;chosen=null;stage="pass-runner";render();break;
 case "confirm-open":beginResolve();break;
-case "next":if(stage!=="result")return;if(g.end){stage="final";render()}else{g.turn++;startTurn()}break;
-case "rematch":if(stage==="final")start();break;
-case "home":stage="setup";g=null;render();break;
+case "next":if(stage!=="result"||fxBusy)return;if(g.end){stage="final";unlockAudio();showFinalFx();render()}else if(net){if(!net.nextMe){net.nextMe=true;sendGame("advance",{});if(stage==="result"){render();advanceIfReady()}}}else{g.turn++;startTurn()}break;
+case "rematch":if(stage==="final"&&!fxBusy){if(net)readyRematch();else start()}break;
+case "home":resetToSetup();break;
 case "rules":show("#rules");break;
 case "menu":$("#seBtn").textContent="効果音: "+(prefs.sound?"ON":"OFF");show("#menu");break;
 case "toggle-sound":prefs.sound=!prefs.sound;$("#seBtn").textContent="効果音: "+(prefs.sound?"ON":"OFF");if(prefs.sound)unlockAudio();break;
 case "rules-from-menu":close("#menu");show("#rules");break;
 case "restart-request":close("#menu");show("#confirm");break;
-case "restart":close("#confirm");g=null;stage="setup";render();break;
+case "restart":close("#confirm");resetToSetup();break;
 case "close-rules":close("#rules");break;
 case "close-menu":close("#menu");break;
 case "close-confirm":close("#confirm");break;
 }}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-action]");if(!el||el.disabled)return;handle(el.dataset.action,el)});
+document.addEventListener("input",e=>{if(net&&e.target.id==="pairInput")net.inputCode=e.target.value;});
 render();
 </script>
 </body>
