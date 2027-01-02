@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121923">
-<title>VAULT BLUFF — 金庫の心理戦 v4</title>
+<title>VAULT BLUFF — 金庫の心理戦 v6</title>
 <style>
 :root{color-scheme:dark;--bg:#10151e;--panel:#18212d;--line:#344153;--ink:#edf2f7;--muted:#9daec2;--gold:#f6c966;--a:#72d9d1;--b:#f2a1a7;--red:#ff727c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -305,7 +305,7 @@ dialog button{margin-top:15px}
 <h3>1　罠を仕掛ける</h3><p>仕掛け役は残っている椅子から1つを選び、秘密の罠を仕掛けます。決めたら相手にスマホを渡してください。</p>
 <h3>2　試しに座る</h3><p>ここからは2人で画面を見ます。回収役は椅子をタップして着席。何度でも座り直せます。これだけでは結果は出ません。</p>
 <h3>3　席を確定</h3><p>「確定」を押して判定。安全ならその数字が得点となり、椅子は両者の盤面で選べなくなります。感電の場合は0点、椅子は残ります。仕掛け役にも得点は入りません。1つ選んだら攻守交代です。</p>
-<h3>4　勝敗</h3><p>9回表・裏まで対戦します。先に3回感電したプレイヤーは即敗北。椅子が残り1つになった場合、または9回裏が終わった場合は、その時点で得点が高い方の勝ち。同点は引き分けです。</p>
+<h3>4　勝敗</h3><p>9回表・裏まで対戦します。先に40点以上を獲得したプレイヤーは即勝利。先に3回感電したプレイヤーは即敗北。椅子が残り1つになった場合、または9回裏が終わった場合は、その時点で得点が高い方の勝ち。同点は引き分けです。</p>
 <button class="primary" data-action="close-rules">閉じる</button>
 </dialog>
 <dialog id="menu">
@@ -320,6 +320,7 @@ const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">"
 const cleanName=(v,fallback)=>Array.from(v.trim()).slice(0,12).join("")||fallback;
 const values=Array.from({length:12},(_,i)=>i+1);
 const maxTurns=18;
+const winningScore=40;
 let prefs={names:["プレイヤー1","プレイヤー2"],sound:true};
 let g=null,stage="setup",chosen=null,preview=null,busy=false;
 let audioCtx=null;
@@ -383,7 +384,7 @@ return '<div class="clock-board" aria-label="時計配置の12席">'+centerPanel
  return '<button '+(disabled?'disabled ':'')+'class="clock-chair '+state+'" data-action="tile" data-value="'+v+'" aria-label="'+v+'点 '+label+'" '+mark+' style="--x:'+x.toFixed(2)+'%;--y:'+y.toFixed(2)+'%;--seat:'+colors[g.runner]+'"><span class="chair-object" aria-hidden="true"><i class="chair-back"></i><i class="chair-cushion"></i><i class="chair-leg left"></i><i class="chair-leg right"></i></span>'+(seated?seatedIcon():"")+'<span class="chair-number">'+v+'</span>'+(zap?'<i class="zap left" aria-hidden="true"></i><i class="zap right" aria-hidden="true"></i>':"")+'</button>';
 }).join("")+"</div>";
 }
-function setup(){return '<div class="screen"><div class="hero"><div class="hero-lock" aria-hidden="true"></div><h1>VAULT <span>BLUFF</span></h1><div class="subtitle">金庫の心理戦</div><p class="intro">一つの罠。十二の椅子。<br>相手の表情を読み切れ。</p></div><div class="panel"><div class="names"><div><label style="color:'+colors[0]+'" for="name0">プレイヤー1</label><input maxlength="12" autocomplete="off" id="name0" value="'+escapeHTML(prefs.names[0])+'"></div><div><label style="color:'+colors[1]+'" for="name1">プレイヤー2</label><input maxlength="12" autocomplete="off" id="name1" value="'+escapeHTML(prefs.names[1])+'"></div></div><div class="rule-strip"><span>9回表裏</span><span>12個共有</span><span>3回で敗北</span></div><div class="actions">'+actionButton("対戦開始","start")+'</div><button class="help-link" data-action="rules">遊び方を見る</button></div></div>'}
+function setup(){return '<div class="screen"><div class="hero"><div class="hero-lock" aria-hidden="true"></div><h1>VAULT <span>BLUFF</span></h1><div class="subtitle">金庫の心理戦</div><p class="intro">一つの罠。十二の椅子。<br>相手の表情を読み切れ。</p></div><div class="panel"><div class="names"><div><label style="color:'+colors[0]+'" for="name0">プレイヤー1</label><input maxlength="12" autocomplete="off" id="name0" value="'+escapeHTML(prefs.names[0])+'"></div><div><label style="color:'+colors[1]+'" for="name1">プレイヤー2</label><input maxlength="12" autocomplete="off" id="name1" value="'+escapeHTML(prefs.names[1])+'"></div></div><div class="rule-strip"><span>9回表裏</span><span>40点で勝利</span><span>3回で敗北</span></div><div class="actions">'+actionButton("対戦開始","start")+'</div><button class="help-link" data-action="rules">遊び方を見る</button></div></div>'}
 function handoff(trapper){
 const i=trapper?g.trapper:g.runner;
 return '<div class="screen"><div class="handoff" style="--accent:'+colors[i]+'"><div class="pass-icon" aria-hidden="true">⇄</div><div class="role-label">'+turnLabel()+' · '+(trapper?"仕掛け役":"回収役")+'</div><h2>'+n(i)+' に<br>スマホを渡してね</h2><p class="detail">'+(trapper?"相手に見られないように、罠の場所を決めます。":"ここからは2人で画面を見てね。相手の表情を読みながら、どの金庫を開けるか決めよう。")+'</p>'+actionButton("準備OK","ready")+'</div></div>';
@@ -397,12 +398,12 @@ return '<div class="screen">'+phase("回収役 · "+n(g.runner),resolving?"判�
 function result(){
 const r=g.result;
 const msg=r.failed?n(g.runner)+' は0点。'+r.value+'番の席は残ります。':n(g.runner)+' が'+r.value+'点獲得。'+r.value+'番の席は消費済み。';
-const decisive=g.end?(g.end.reason==="shock"?"3回目の感電で決着！":g.end.reason==="last"?"残り1席で決着！":"9回裏終了"):"次は攻守交代。";
+const decisive=g.end?(g.end.reason==="shock"?"3回目の感電で決着！":g.end.reason==="score"?"40点到達で決着！":g.end.reason==="last"?"残り1席で決着！":"9回裏終了"):"次は攻守交代。";
 return '<div class="screen"><div class="result-heading '+(r.failed?'fail':'')+'"><h2>'+(r.failed?"感電！":"回収成功！")+'</h2><p>'+msg+'</p></div>'+board("result")+'<div class="action-note outcome-note">'+decisive+'</div><div class="actions">'+actionButton(g.end?"最終結果を見る":"攻守交代","next")+'</div></div>';
 }
 function final(){
  const e=g.end,win=e.winner,a=g.scores[0],b=g.scores[1];
- const reason=e.reason==="shock"?n(e.loser)+" が3回感電":e.reason==="last"?"残り1席になった":"9回裏終了";
+ const reason=e.reason==="shock"?n(e.loser)+" が3回感電":e.reason==="score"?n(win)+" が40点到達":e.reason==="last"?"残り1席になった":"9回裏終了";
  return '<div class="screen final-screen"><div class="trophy">'+(win===-1?'＝':'🏆')+'</div><h2 style="color:'+(win===-1?"var(--gold)":colors[win])+'">'+(win===-1?'引き分け！':n(win)+' の勝利！')+'</h2><div class="end-reason">'+reason+'</div><p>'+turnLabel()+'で決着 · '+a+' 対 '+b+'</p><div class="actions">'+actionButton("もう一度対戦","rematch")+actionButton("タイトルへ","home","secondary")+'</div></div>';
 }
 function unlockAudio(){
@@ -448,6 +449,7 @@ g.scores[g.runner]+=v;g.owners[v]=g.runner;
 g.result={value:v,failed};
 g.history.push({turn:g.turn,runner:g.runner,value:v,failed});
 if(g.hits[g.runner]>=3)g.end={reason:"shock",winner:g.trapper,loser:g.runner};
+else if(g.scores[g.runner]>=winningScore)g.end={reason:"score",winner:g.runner};
 else if(remaining()===1)g.end={reason:"last",winner:scoreWinner()};
 else if(g.turn===maxTurns-1)g.end={reason:"innings",winner:scoreWinner()};
 stage="result";preview=null;busy=false;playEffect(failed);render();
